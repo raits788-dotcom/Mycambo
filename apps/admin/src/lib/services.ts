@@ -14,7 +14,23 @@ export async function getTenants() {
     .select('*, plans(name)')
     .order('created_at', { ascending: false });
   if (error) { console.error('getTenants error:', error); return []; }
-  return data || [];
+
+  // Compteurs d'établissements par tenant (total + publiés), en une requête.
+  const { data: biz } = await supabase
+    .from('businesses')
+    .select('tenant_id, status');
+  const counts = new Map<string, { total: number; published: number }>();
+  for (const b of biz || []) {
+    const c = counts.get(b.tenant_id) || { total: 0, published: 0 };
+    c.total += 1;
+    if (b.status === 'approved') c.published += 1;
+    counts.set(b.tenant_id, c);
+  }
+
+  return (data || []).map((t: any) => {
+    const c = counts.get(t.id) || { total: 0, published: 0 };
+    return { ...t, establishments_count: c.total, establishments_published: c.published };
+  });
 }
 
 export async function getTenant(id: string) {

@@ -18,6 +18,8 @@ interface Tenant {
   verification_level: VerificationLevel;
   created_at: string;
   plans: { name: string } | null;
+  establishments_count?: number;
+  establishments_published?: number;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -155,6 +157,7 @@ export default function TenantsPage() {
               <tr>
                 <th className="text-left px-5 py-3 font-bold">Partenaire</th>
                 <th className="text-left px-3 py-3 font-bold">Niveau</th>
+                <th className="text-left px-3 py-3 font-bold">Établissements</th>
                 <th className="text-left px-3 py-3 font-bold">Ville</th>
                 <th className="text-left px-3 py-3 font-bold">Formule</th>
                 <th className="text-left px-3 py-3 font-bold">Statut</th>
@@ -164,7 +167,7 @@ export default function TenantsPage() {
             <tbody className="divide-y divide-gris-ligne">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-gris-texte">
+                  <td colSpan={7} className="text-center py-12 text-gris-texte">
                     Aucun tenant ne correspond à ces filtres.
                   </td>
                 </tr>
@@ -191,6 +194,30 @@ export default function TenantsPage() {
                           <Award size={10} />
                           {levelConfig.badge}
                         </span>
+                      </td>
+                      <td className="px-3 py-4">
+                        {(() => {
+                          const total = tenant.establishments_count ?? 0;
+                          const pub = tenant.establishments_published ?? 0;
+                          const pending = total - pub;
+                          const detail = total === 0
+                            ? 'aucun'
+                            : [pub > 0 ? `${pub} publié${pub > 1 ? 's' : ''}` : null,
+                               pending > 0 ? `${pending} en attente` : null].filter(Boolean).join(' · ');
+                          return (
+                            <Link
+                              href={'/tenants/' + tenant.id}
+                              className="inline-flex items-center gap-2 group"
+                              title="Voir les établissements de ce tenant"
+                            >
+                              <span className={'font-extrabold text-base ' + (total === 0 ? 'text-gris-doux' : 'text-marine group-hover:underline')}>
+                                {total}
+                              </span>
+                              <Building2 size={13} className="text-gris-doux" />
+                              <span className="text-[10px] text-gris-doux">{detail}</span>
+                            </Link>
+                          );
+                        })()}
                       </td>
                       <td className="px-3 py-4 text-gris-texte">{tenant.city || '—'}</td>
                       <td className="px-3 py-4">
