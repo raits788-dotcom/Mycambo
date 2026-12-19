@@ -28,6 +28,7 @@ import {
   Loader2,
   Tag, // ← Ajouté pour les catégories
   MapPin, // villes
+  Megaphone, // annonces
   HeartHandshake, // ← Gérance myCAMBO (associations importées)
 } from 'lucide-react';
 import { cn } from '@my-cambo/utils';
@@ -83,6 +84,7 @@ const NAV_SECTIONS: NavSection[] = [
       { id: 'cms-carrousel', label: 'Carrousel', icon: ImageIcon, href: '/cms?tab=carrousel' },
       { id: 'categories', label: 'Catégories', icon: Tag, href: '/categories' },
       { id: 'villes', label: 'Villes', icon: MapPin, href: '/villes' },
+      { id: 'annonces', label: 'Annonces', icon: Megaphone, href: '/annonces' },
     ],
   },
   {
