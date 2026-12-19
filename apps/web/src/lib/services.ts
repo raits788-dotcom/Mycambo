@@ -456,6 +456,7 @@ export async function createJobOffer(payload: {
   business_id: string; tenant_id?: string | null;
   title: string; description?: string; contract_type?: string;
   location?: string; salary?: string; sector_id?: string | null;
+  is_urgent?: boolean;
 }) {
   const { error } = await supabase().from('job_offers').insert({
     business_id: payload.business_id,
@@ -466,8 +467,17 @@ export async function createJobOffer(payload: {
     location: payload.location ?? null,
     salary: payload.salary ?? null,
     sector_id: payload.sector_id ?? null,
+    is_urgent: payload.is_urgent ?? false,
   });
   if (error) throw error;
+}
+
+// Prolonge une offre de +30 jours (max 3 fois) via la RPC sécurisée.
+export async function extendJobOffer(id: string): Promise<{ ok: boolean; error?: string }> {
+  const { data, error } = await supabase().rpc('extend_job_offer', { p_offer: id });
+  if (error) return { ok: false, error: error.message };
+  if (data?.ok) return { ok: true };
+  return { ok: false, error: data?.error || 'Prolongation impossible' };
 }
 
 // Secteurs d'emploi (pour le select du formulaire partenaire).

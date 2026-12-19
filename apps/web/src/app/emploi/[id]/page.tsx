@@ -13,16 +13,21 @@ import {
 } from 'lucide-react';
 import { getPublicJobOffer, type PublicJobOffer } from '@/lib/ads';
 import ApplyModal from '@/components/emploi/ApplyModal';
+import ShareOffer from '@/components/emploi/ShareOffer';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
-function formatDate(value: string | null): string {
+const DATE_LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-US', kh: 'km-KH' };
+
+function formatDate(value: string | null, locale: string): string {
   if (!value) return '';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export default function JobOfferDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const { t, lang } = useLang();
   const [offer, setOffer] = useState<PublicJobOffer | null>(null);
   const [loading, setLoading] = useState(true);
   const [showApply, setShowApply] = useState(false);
@@ -37,7 +42,7 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
   if (loading) {
     return (
       <div className="min-h-[calc(100vh-200px)] bg-gris-fond flex items-center justify-center">
-        <p className="text-sm text-gris-texte">Chargement…</p>
+        <p className="text-sm text-gris-texte">{t('common.loading')}</p>
       </div>
     );
   }
@@ -47,12 +52,12 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
       <div className="min-h-[calc(100vh-200px)] bg-gris-fond">
         <div className="max-w-wrap mx-auto px-4 py-10 text-center">
           <Briefcase size={34} className="text-gris-doux mx-auto mb-3" />
-          <p className="text-sm font-bold text-marine mb-2">Offre introuvable</p>
+          <p className="text-sm font-bold text-marine mb-2">{t('emploi.not_found')}</p>
           <p className="text-xs text-gris-texte mb-5">
-            Cette offre n’existe plus ou n’est plus disponible.
+            {t('emploi.not_found_text')}
           </p>
           <Link href="/emploi" className="inline-flex items-center gap-1.5 text-sm font-bold text-marine">
-            <ArrowLeft size={14} /> Retour aux offres
+            <ArrowLeft size={14} /> {t('emploi.back_to_offers')}
           </Link>
         </div>
       </div>
@@ -65,7 +70,7 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
       <section className="bg-gradient-to-br from-marine via-marine to-marine-dark text-white">
         <div className="max-w-wrap mx-auto px-4 md:px-6 py-6">
           <Link href="/emploi" className="inline-flex items-center gap-1.5 text-xs text-white/80 hover:text-white mb-4">
-            <ArrowLeft size={13} /> Retour aux offres
+            <ArrowLeft size={13} /> {t('emploi.back_to_offers')}
           </Link>
           <div className="flex items-center gap-3 mb-3">
             <div
@@ -87,6 +92,11 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </div>
           <div className="flex gap-2 flex-wrap">
+            {offer.is_urgent && (
+              <span className="text-[11px] font-bold bg-rouge-khmer px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+                ⚡ {t('emploi.urgent')}
+              </span>
+            )}
             {offer.contract_type && (
               <span className="text-[11px] font-bold bg-white/15 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
                 <Briefcase size={12} /> {offer.contract_type}
@@ -110,17 +120,17 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
       <section className="max-w-wrap mx-auto px-4 md:px-6 py-6 space-y-6">
         {/* Infos clés */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <InfoBox icon={<Briefcase size={15} />} label="Contrat" value={offer.contract_type || '—'} />
-          <InfoBox icon={<MapPin size={15} />} label="Lieu" value={offer.location || offer.business_city || '—'} />
-          <InfoBox icon={<DollarSign size={15} />} label="Salaire" value={offer.salary || 'À négocier'} />
-          <InfoBox icon={<Calendar size={15} />} label="Publié le" value={formatDate(offer.published_at) || '—'} />
+          <InfoBox icon={<Briefcase size={15} />} label={t('emploi.contract')} value={offer.contract_type || '—'} />
+          <InfoBox icon={<MapPin size={15} />} label={t('emploi.location')} value={offer.location || offer.business_city || '—'} />
+          <InfoBox icon={<DollarSign size={15} />} label={t('emploi.salary')} value={offer.salary || t('emploi.salary_tbd')} />
+          <InfoBox icon={<Calendar size={15} />} label={t('emploi.published_on')} value={formatDate(offer.published_at, DATE_LOCALE[lang]) || '—'} />
         </div>
 
         {/* Description */}
         {offer.description && (
           <div className="bg-white rounded-xl border border-gris-ligne p-5">
             <h2 className="text-sm font-extrabold text-marine mb-2 flex items-center gap-2">
-              <Briefcase size={15} /> Le poste
+              <Briefcase size={15} /> {t('emploi.the_job')}
             </h2>
             <p className="text-sm text-gris-texte leading-relaxed whitespace-pre-line">
               {offer.description}
@@ -131,18 +141,23 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
         {/* L'établissement */}
         <div className="bg-white rounded-xl border border-gris-ligne p-5">
           <h2 className="text-sm font-extrabold text-marine mb-2 flex items-center gap-2">
-            <Building2 size={15} /> L’établissement
+            <Building2 size={15} /> {t('emploi.the_establishment')}
           </h2>
           <p className="text-sm text-gris-texte leading-relaxed mb-3">
-            Offre publiée par <span className="font-bold text-marine">{offer.business_name}</span>
-            {offer.sector_name ? ` · secteur ${offer.sector_name}` : ''}.
+            {t('emploi.offer_published_by')} <span className="font-bold text-marine">{offer.business_name}</span>
+            {offer.sector_name ? ` · ${t('emploi.sector')} ${offer.sector_name}` : ''}.
           </p>
           <Link
             href={`/commerce/${offer.business_slug}`}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-marine hover:underline"
           >
-            Voir la fiche de l’établissement →
+            {t('emploi.see_establishment')} →
           </Link>
+        </div>
+
+        {/* Partage */}
+        <div className="bg-white rounded-xl border border-gris-ligne p-4">
+          <ShareOffer title={offer.title} business={offer.business_name} />
         </div>
 
         {/* Boutons (desktop) */}
@@ -151,14 +166,14 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
             href={`/commerce/${offer.business_slug}`}
             className="flex-1 text-center text-sm font-bold text-marine bg-white border border-gris-ligne px-5 py-3 rounded-full hover:border-marine/40 transition-all inline-flex items-center justify-center gap-2"
           >
-            <MessageCircle size={16} /> Contacter l’établissement
+            <MessageCircle size={16} /> {t('emploi.contact_establishment')}
           </Link>
           <button
             type="button"
             onClick={() => setShowApply(true)}
             className="flex-1 text-center text-sm font-extrabold text-white bg-marine px-5 py-3 rounded-full hover:bg-marine-dark transition-all"
           >
-            Postuler maintenant
+            {t('emploi.apply_now')}
           </button>
         </div>
       </section>
@@ -169,14 +184,14 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
           href={`/commerce/${offer.business_slug}`}
           className="flex-1 text-center text-sm font-bold text-marine bg-white border border-gris-ligne py-2.5 rounded-full inline-flex items-center justify-center gap-1.5"
         >
-          <MessageCircle size={15} /> Contacter
+          <MessageCircle size={15} /> {t('common.contact')}
         </Link>
         <button
           type="button"
           onClick={() => setShowApply(true)}
           className="flex-1 text-center text-sm font-extrabold text-white bg-marine py-2.5 rounded-full"
         >
-          Postuler
+          {t('emploi.apply')}
         </button>
       </div>
 

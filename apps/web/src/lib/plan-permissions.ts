@@ -20,6 +20,7 @@ export interface PlanPermissions {
   canReceiveReservations: boolean;  // réservation hôtel / restaurant
   canPublishOffers: boolean;        // offres du moment visibles
   canReceiveApplications: boolean;  // candidatures emploi / bénévolat
+  maxJobOffers?: number;            // nb max d'offres d'emploi ACTIVES (-1 = illimité, 3 en Découverte)
   // Options additionnelles pilotées par le catalogue (0028).
   canShowVideo?: boolean;           // vidéo de présentation (lien YouTube/Vimeo)
   statsLevel?: 'none' | 'basic' | 'detailed'; // niveau de statistiques
@@ -45,7 +46,8 @@ export const PLAN_PERMISSIONS: Record<PlanSlug, PlanPermissions> = {
     canUseMessaging: false,
     maxPhotos: 1,
     maxEstablishments: 1,
-    canReceiveMessages: false, canReceiveReservations: false, canPublishOffers: false, canReceiveApplications: false,
+    canReceiveMessages: false, canReceiveReservations: false, canPublishOffers: false, canReceiveApplications: true,
+    maxJobOffers: 3,
   },
   essentiel: {
     canShowPhotos: true,
@@ -58,7 +60,8 @@ export const PLAN_PERMISSIONS: Record<PlanSlug, PlanPermissions> = {
     canUseMessaging: true,
     maxPhotos: 20,
     maxEstablishments: 1,
-    canReceiveMessages: true, canReceiveReservations: false, canPublishOffers: false, canReceiveApplications: false,
+    canReceiveMessages: true, canReceiveReservations: false, canPublishOffers: false, canReceiveApplications: true,
+    maxJobOffers: -1,
   },
   pro: {
     canShowPhotos: true,
@@ -72,6 +75,7 @@ export const PLAN_PERMISSIONS: Record<PlanSlug, PlanPermissions> = {
     maxPhotos: 999,
     maxEstablishments: 3,
     canReceiveMessages: true, canReceiveReservations: true, canPublishOffers: false, canReceiveApplications: true,
+    maxJobOffers: -1,
   },
   business: {
     canShowPhotos: true,
@@ -85,6 +89,7 @@ export const PLAN_PERMISSIONS: Record<PlanSlug, PlanPermissions> = {
     maxPhotos: 999,
     maxEstablishments: 10,
     canReceiveMessages: true, canReceiveReservations: true, canPublishOffers: true, canReceiveApplications: true,
+    maxJobOffers: -1,
   },
   entreprise: {
     canShowPhotos: true,
@@ -98,6 +103,7 @@ export const PLAN_PERMISSIONS: Record<PlanSlug, PlanPermissions> = {
     maxPhotos: 999,
     maxEstablishments: 999,
     canReceiveMessages: true, canReceiveReservations: true, canPublishOffers: true, canReceiveApplications: true,
+    maxJobOffers: -1,
   },
   association: {
     canShowPhotos: true,
@@ -111,6 +117,7 @@ export const PLAN_PERMISSIONS: Record<PlanSlug, PlanPermissions> = {
     maxPhotos: 10,
     maxEstablishments: 3,
     canReceiveMessages: true, canReceiveReservations: false, canPublishOffers: false, canReceiveApplications: true,
+    maxJobOffers: -1,
   },
 };
 

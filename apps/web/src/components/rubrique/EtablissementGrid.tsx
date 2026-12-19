@@ -60,13 +60,15 @@ export default function EtablissementGrid({ typeSlug, childSlugs, initialData }:
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
       );
 
-      let query = supabase
-        .from('businesses')
-        .select(`
+      const SELECT = `
           id, slug, name, description, city, photos, tenant_id, services, price_range,
           categories!inner(name, slug, icon, color),
           tenants!inner(id, name, verification_level)
-        `)
+        `;
+
+      let query = supabase
+        .from('businesses')
+        .select(SELECT)
         .eq('status', 'approved')
         .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false });
@@ -86,7 +88,39 @@ export default function EtablissementGrid({ typeSlug, childSlugs, initialData }:
         return;
       }
 
-      const tenantIds = [...new Set((rows || []).map((b: any) => b.tenant_id))];
+      // ── Multi-catégorie : inclure aussi les établissements dont la catégorie
+      //    cible est une SOUS-catégorie secondaire (secondary_category_ids).
+      //    On résout d'abord les IDs des catégories visées par leur slug.
+      let secondaryRows: any[] = [];
+      try {
+        const targetSlugs =
+          childSlugs && childSlugs.length > 0 ? childSlugs : typeSlug ? [typeSlug] : [];
+        if (targetSlugs.length > 0) {
+          const { data: cats } = await supabase
+            .from('categories')
+            .select('id, slug')
+            .in('slug', targetSlugs);
+          const catIds = (cats || []).map((c: any) => c.id);
+          if (catIds.length > 0) {
+            const { data: secRows } = await supabase
+              .from('businesses')
+              .select(SELECT)
+              .eq('status', 'approved')
+              .overlaps('secondary_category_ids', catIds);
+            secondaryRows = secRows || [];
+          }
+        }
+      } catch {
+        // Si la colonne/overlaps échoue, on reste sur le filtre principal.
+      }
+
+      // Fusion dédupliquée (principal + secondaire).
+      const byId = new Map<string, any>();
+      for (const r of rows || []) byId.set(r.id, r);
+      for (const r of secondaryRows) if (!byId.has(r.id)) byId.set(r.id, r);
+      const mergedRows = [...byId.values()];
+
+      const tenantIds = [...new Set(mergedRows.map((b: any) => b.tenant_id))];
       const { data: allLabels } = await supabase
         .from('tenant_labels')
         .select('tenant_id, label:label_catalog(*)')
@@ -98,7 +132,7 @@ export default function EtablissementGrid({ typeSlug, childSlugs, initialData }:
         if (l.label) labelsByTenant[l.tenant_id].push(l.label);
       });
 
-      const enriched = (rows || []).map((b: any) => ({
+      const enriched = mergedRows.map((b: any) => ({
         id: b.id,
         slug: b.slug,
         name: b.name,

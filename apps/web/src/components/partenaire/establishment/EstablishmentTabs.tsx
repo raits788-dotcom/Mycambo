@@ -95,7 +95,7 @@ export default function EstablishmentTabs({
     // Communs — certains verrouillés par formule (restent visibles, cadenas).
     { id: 'offers' as TabId, label: 'Offres', icon: 'fa-bullhorn', show: true, lockedBy: perms.canPublishOffers ? undefined : 'Essentiel' },
     { id: 'reservations' as TabId, label: 'Réservations', icon: 'fa-calendar-check', show: true, lockedBy: perms.canReceiveReservations ? undefined : 'Pro' },
-    { id: 'jobs' as TabId, label: 'Emploi', icon: 'fa-briefcase', show: true, lockedBy: perms.canReceiveApplications ? undefined : 'Pro' },
+    { id: 'jobs' as TabId, label: 'Emploi', icon: 'fa-briefcase', show: true },
     { id: 'stats' as TabId, label: 'Statistiques', icon: 'fa-chart-line', show: true },
     { id: 'reviews' as TabId, label: 'Avis', icon: 'fa-star', show: true },
     { id: 'requests' as TabId, label: 'Demandes', icon: 'fa-inbox', show: true },
@@ -153,7 +153,7 @@ export default function EstablishmentTabs({
         {tab === 'impact' && <ImpactEditor establishment={establishment} onUpdate={onUpdate} />}
         {tab === 'offers' && <OffersTab establishment={establishment} onUpdate={onUpdate} />}
         {tab === 'reservations' && <ReservationsTab establishment={establishment} onUpdate={onUpdate} />}
-        {tab === 'jobs' && <JobsTab establishment={establishment} onUpdate={onUpdate} />}
+        {tab === 'jobs' && <JobsTab establishment={establishment} onUpdate={onUpdate} maxJobOffers={perms.maxJobOffers} />}
         {tab === 'stats' && <StatsTab establishment={establishment} />}
         {tab === 'reviews' && <ReviewsTab establishment={establishment} />}
         {tab === 'requests' && <RequestsTab establishment={establishment} />}

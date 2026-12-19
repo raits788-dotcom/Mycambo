@@ -12,6 +12,9 @@ import {
   Check,
   X,
   Info,
+  Clock,
+  AlertTriangle,
+  Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { StoredEstablishment } from '@/lib/establishment-storage';
@@ -23,11 +26,14 @@ import {
   getApplicationsForBusiness,
   setApplicationStatus,
   getJobSectorsList,
+  extendJobOffer,
 } from '@/lib/services';
 
 interface JobsTabProps {
   establishment: StoredEstablishment;
   onUpdate: () => void;
+  // Quota d'offres actives selon la formule (-1 ou undefined = illimité).
+  maxJobOffers?: number;
 }
 
 type JobOffer = {
@@ -38,7 +44,18 @@ type JobOffer = {
   location: string | null;
   salary: string | null;
   is_active: boolean;
+  expires_at: string | null;
+  renewals_count: number | null;
+  is_urgent: boolean | null;
 };
+
+// Jours restants avant expiration (négatif = déjà expiré).
+function daysLeft(expiresAt: string | null): number | null {
+  if (!expiresAt) return null;
+  const d = new Date(expiresAt);
+  if (Number.isNaN(d.getTime())) return null;
+  return Math.ceil((d.getTime() - Date.now()) / 86400000);
+}
 
 type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected';
 
@@ -64,6 +81,7 @@ const EMPTY_FORM = {
   location: '',
   salary: '',
   description: '',
+  is_urgent: false,
 };
 
 const STATUS_LABELS: Record<ApplicationStatus, string> = {
@@ -91,13 +109,18 @@ function formatDate(value: string | null): string {
   });
 }
 
-export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
+export default function JobsTab({ establishment, onUpdate, maxJobOffers }: JobsTabProps) {
   const [jobs, setJobs] = useState<JobOffer[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [sectors, setSectors] = useState<Sector[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+
+  // Quota : -1 ou undefined = illimité. Seules les offres ACTIVES comptent.
+  const unlimited = maxJobOffers === undefined || maxJobOffers < 0;
+  const activeCount = jobs.filter((j) => j.is_active).length;
+  const quotaReached = !unlimited && activeCount >= (maxJobOffers as number);
 
   useEffect(() => {
     getJobSectorsList().then((list) => setSectors((list as Sector[]) || []));
@@ -128,6 +151,10 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.title.trim()) return;
+    if (quotaReached) {
+      alert(`Votre formule permet ${maxJobOffers} offre(s) en ligne. Désactivez-en une ou passez à une formule supérieure.`);
+      return;
+    }
     setSaving(true);
     try {
       await createJobOffer({
@@ -139,6 +166,7 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
         sector_id: form.sector_id || undefined,
         location: form.location.trim() || undefined,
         salary: form.salary.trim() || undefined,
+        is_urgent: form.is_urgent,
       });
       setForm(EMPTY_FORM);
       await reload();
@@ -151,12 +179,27 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
   };
 
   const handleToggleJob = async (job: JobOffer) => {
+    // Réactiver une offre alors que le quota est plein : on bloque.
+    if (!job.is_active && quotaReached) {
+      alert(`Limite de ${maxJobOffers} offre(s) en ligne atteinte. Désactivez-en une autre d'abord.`);
+      return;
+    }
     try {
       await toggleJobOffer(job.id, !job.is_active);
       await reload();
       onUpdate();
     } catch {
       alert("Impossible de modifier l'offre d'emploi.");
+    }
+  };
+
+  const handleExtend = async (job: JobOffer) => {
+    const res = await extendJobOffer(job.id);
+    if (res.ok) {
+      await reload();
+      onUpdate();
+    } else {
+      alert(res.error || 'Prolongation impossible.');
     }
   };
 
@@ -185,13 +228,25 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
     <div className="space-y-10">
       {/* ===== Section 1 : Offres d'emploi ===== */}
       <section>
-        <div className="mb-6">
-          <h2 className="font-extrabold text-marine text-base mb-1">
-            Mes offres d&apos;emploi
-          </h2>
-          <p className="text-xs text-gris-texte">
-            Publiez vos offres sur votre fiche publique et sur la page Emploi de myCAMBO.
-          </p>
+        <div className="mb-6 flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h2 className="font-extrabold text-marine text-base mb-1">
+              Mes offres d&apos;emploi
+            </h2>
+            <p className="text-xs text-gris-texte">
+              Publiez vos offres sur votre fiche publique et sur la page Emploi de myCAMBO.
+            </p>
+          </div>
+          {!unlimited && (
+            <span
+              className={cn(
+                'text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap',
+                quotaReached ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'
+              )}
+            >
+              {activeCount} / {maxJobOffers} offres en ligne
+            </span>
+          )}
         </div>
 
         {/* Formulaire d'ajout */}
@@ -302,16 +357,40 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
                 className="w-full text-sm border border-gris-ligne rounded-lg px-3 py-2 focus:outline-none focus:border-marine resize-none"
               />
             </div>
+
+            <div className="md:col-span-2">
+              <label className="flex items-center gap-2 text-xs font-bold text-marine cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.is_urgent}
+                  onChange={(e) => setForm({ ...form, is_urgent: e.target.checked })}
+                  className="w-4 h-4 accent-rouge-khmer"
+                />
+                <Zap size={13} className="text-rouge-khmer" />
+                Marquer comme <span className="text-rouge-khmer">urgent</span> (badge sur l&apos;offre)
+              </label>
+            </div>
           </div>
+
+          {/* Bandeau quota atteint */}
+          {quotaReached && (
+            <div className="mt-4 bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start gap-2">
+              <AlertTriangle size={14} className="text-orange-500 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-orange-800 leading-relaxed">
+                Votre formule permet <b>{maxJobOffers} offre(s)</b> en ligne. Désactivez une offre
+                existante ou passez à une formule supérieure pour en publier davantage.
+              </p>
+            </div>
+          )}
 
           <div className="pt-4 mt-4 flex justify-end border-t border-gris-ligne">
             <button
               type="submit"
-              disabled={saving || !form.title.trim()}
+              disabled={saving || !form.title.trim() || quotaReached}
               className="inline-flex items-center gap-2 text-xs font-bold bg-marine text-white px-5 py-2.5 rounded-full hover:bg-marine-dark transition-colors disabled:opacity-60"
             >
               <Plus size={14} />
-              {saving ? 'Ajout...' : "Publier l'offre"}
+              {saving ? 'Ajout...' : quotaReached ? 'Limite atteinte' : "Publier l'offre (30 jours)"}
             </button>
           </div>
         </form>
@@ -354,6 +433,11 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
                         {job.contract_type}
                       </span>
                     )}
+                    {job.is_urgent && (
+                      <span className="text-xs font-bold bg-rouge-khmer/10 text-rouge-khmer px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                        <Zap size={10} /> Urgent
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-gris-texte space-x-2">
                     {job.location && <span>{job.location}</span>}
@@ -364,6 +448,41 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
                       {job.description}
                     </p>
                   )}
+
+                  {/* Durée de vie + prolongation */}
+                  {job.is_active && (() => {
+                    const dl = daysLeft(job.expires_at);
+                    const renewals = job.renewals_count || 0;
+                    const canExtend = renewals < 3;
+                    const expired = dl !== null && dl <= 0;
+                    return (
+                      <div className="mt-2 flex items-center gap-2 flex-wrap">
+                        <span
+                          className={cn(
+                            'text-xs font-bold inline-flex items-center gap-1',
+                            expired ? 'text-red-600' : dl !== null && dl <= 3 ? 'text-orange-600' : 'text-gris-texte'
+                          )}
+                        >
+                          <Clock size={12} />
+                          {dl === null
+                            ? ''
+                            : expired
+                            ? 'Expirée'
+                            : `Expire dans ${dl} jour${dl > 1 ? 's' : ''}`}
+                        </span>
+                        <span className="text-[11px] text-gris-doux">· {renewals}/3 prolongation{renewals > 1 ? 's' : ''}</span>
+                        {canExtend && (
+                          <button
+                            type="button"
+                            onClick={() => handleExtend(job)}
+                            className="text-xs font-bold bg-ic-or/15 text-ic-or px-2.5 py-1 rounded-full inline-flex items-center gap-1 hover:bg-ic-or/25 transition-colors"
+                          >
+                            <Clock size={11} /> Prolonger +1 mois
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="flex items-center gap-3 flex-shrink-0">
