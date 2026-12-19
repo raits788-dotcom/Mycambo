@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Sidebar from './Sidebar';
+import LanguageSelector from './LanguageSelector';
+import { useLang } from '@/lib/i18n/LanguageContext';
 import {
   SECTORS, DISCOVER, HUBS, FIXED_LEFT, FIXED_RIGHT, type NavItem,
 } from '@/lib/nav-config';
@@ -41,6 +43,7 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const headerRef = useRef<HTMLElement>(null);
+  const { t } = useLang();
 
   // Mesure la hauteur réelle du header (logo + barre nav) et l'expose en
   // variable CSS --header-h. Les sous-barres sticky s'y calent exactement,
@@ -186,8 +189,10 @@ export default function Header() {
             </div>
 
             <div className="flex items-center gap-3 md:gap-4 flex-shrink-0">
+              <LanguageSelector />
+
               <button
-                aria-label="Rechercher"
+                aria-label={t('nav.search')}
                 className="text-marine hover:text-marine-light transition-colors"
               >
                 <Search size={20} />
@@ -199,13 +204,13 @@ export default function Header() {
                     href="/connexion"
                     className="text-xs font-bold text-marine hover:text-marine-light px-3 py-2"
                   >
-                    Connexion
+                    {t('nav.login')}
                   </Link>
                   <Link
                     href="/inscription"
                     className="text-xs font-bold bg-marine text-white px-4 py-2 rounded-full hover:bg-marine-dark transition-colors"
                   >
-                    Inscription
+                    {t('nav.register')}
                   </Link>
                 </div>
               ) : (
@@ -409,7 +414,21 @@ function AccountDropdown({
 // ============================================================================
 // LIEN DE NAVIGATION
 // ============================================================================
+// Correspondance id d'item fixe → clé de traduction. Les catégories issues de
+// la base (hotel, restaurant…) ne sont PAS ici : leur nom reste celui stocké.
+const NAV_KEYS: Record<string, string> = {
+  accueil: 'nav.home',
+  decouvrir: 'nav.discover',
+  annuaire: 'nav.directory',
+  annonces: 'nav.classifieds',
+  createurs: 'nav.creators',
+  partenaire: 'nav.partner',
+};
+
 function NavItemLink({ item, pathname }: { item: any; pathname: string }) {
+  const { t } = useLang();
+  // Libellé traduit si c'est un item fixe connu, sinon le label d'origine (DB).
+  const label = NAV_KEYS[item.id] ? t(NAV_KEYS[item.id]) : item.label;
   const isActive = (() => {
     if (item.href === '/rubrique/hotel' && pathname.startsWith('/rubrique/hotel')) return true;
     if (item.href === '/rubrique/restaurant' && pathname.startsWith('/rubrique/restaurant')) return true;
@@ -427,7 +446,7 @@ function NavItemLink({ item, pathname }: { item: any; pathname: string }) {
   if (!item.active) {
     return (
       <span className="flex-shrink-0 px-3 md:px-4 py-3 text-xs md:text-sm font-semibold text-white/40 cursor-not-allowed whitespace-nowrap">
-        {item.label}
+        {label}
       </span>
     );
   }
@@ -442,7 +461,7 @@ function NavItemLink({ item, pathname }: { item: any; pathname: string }) {
             isActive ? 'text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
           )}
         >
-          {item.label}
+          {label}
           <ChevronDown size={12} />
           {isActive && <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-ic-or rounded-t-full" />}
         </Link>
@@ -470,7 +489,7 @@ function NavItemLink({ item, pathname }: { item: any; pathname: string }) {
       )}
     >
       {item.highlight && <Star size={14} className="fill-ic-or" />}
-      {item.label}
+      {label}
       {isActive && !item.highlight && (
         <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-ic-or rounded-t-full" />
       )}

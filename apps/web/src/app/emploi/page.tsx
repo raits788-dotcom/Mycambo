@@ -12,8 +12,10 @@ import {
   type PublicJobOffer,
 } from '@/lib/ads';
 import JobOfferCard from '@/components/emploi/JobOfferCard';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 export default function EmploiPage() {
+  const { t } = useLang();
   const [sectors, setSectors] = useState<JobSector[]>([]);
   const [offers, setOffers] = useState<PublicJobOffer[]>([]);
   const [depositsOpen, setDepositsOpen] = useState(false);
@@ -72,13 +74,13 @@ export default function EmploiPage() {
         <div className="relative z-10 max-w-wrap mx-auto px-4 md:px-6 py-8 md:py-10">
           <div className="text-center md:text-left mb-5">
             <div className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold mb-2">
-              Emploi
+              {t('emploi.kicker')}
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold leading-[1.1] mb-2">
-              Trouvez votre <span className="text-ic-or">prochain poste.</span>
+              {t('emploi.title_1')} <span className="text-ic-or">{t('emploi.title_2')}</span>
             </h1>
             <p className="text-sm text-white/80 max-w-md mx-auto md:mx-0">
-              Offres publiées par les établissements du Cambodge.
+              {t('emploi.subtitle')}
             </p>
           </div>
 
@@ -90,22 +92,22 @@ export default function EmploiPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Serveur, réceptionniste, développeur…"
+                placeholder={t('emploi.search_placeholder')}
                 className="flex-1 py-2 text-sm text-ink placeholder:text-gris-doux focus:outline-none bg-transparent"
               />
             </div>
             <div className="flex items-center gap-1.5 mt-2 text-xs text-white/85">
               <MapPin size={13} />
-              <span className="font-bold">Tout le Cambodge</span>
+              <span className="font-bold">{t('common.all_cambodia')}</span>
               <span className="opacity-60">·</span>
-              <span>{totalOffers} offre{totalOffers > 1 ? 's' : ''}</span>
+              <span>{totalOffers} {totalOffers > 1 ? t('emploi.offers_count') : t('emploi.offer_count_one')}</span>
             </div>
           </div>
 
           {/* Secteurs (chips filtrantes) */}
           <div className="mt-6">
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Parcourir par secteur
+              {t('emploi.browse_sectors')}
             </div>
             <div className="flex gap-2 flex-wrap">
               <button
@@ -117,7 +119,7 @@ export default function EmploiPage() {
                     : 'bg-white/10 text-white border-white/20 hover:bg-white/15'
                 }`}
               >
-                Tous
+                {t('emploi.all_sectors')}
               </button>
               {loading
                 ? Array.from({ length: 5 }).map((_, i) => (
@@ -153,11 +155,11 @@ export default function EmploiPage() {
                 href="/espace-partenaire/dashboard"
                 className="inline-flex items-center gap-2 bg-ic-or text-marine-dark font-extrabold px-5 py-2.5 rounded-full hover:brightness-105 transition-all text-sm shadow-cb-md"
               >
-                <Plus size={16} /> Partenaire : publier une offre
+                <Plus size={16} /> {t('emploi.publish_offer')}
               </Link>
             ) : (
               <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-white font-bold px-5 py-2.5 rounded-full text-sm">
-                <Briefcase size={16} /> Publier une offre — bientôt disponible
+                <Briefcase size={16} /> {t('emploi.publish_soon')}
               </div>
             )}
           </div>
@@ -176,12 +178,10 @@ export default function EmploiPage() {
           <div className="bg-white rounded-xl border border-gris-ligne p-10 text-center">
             <Briefcase size={34} className="text-gris-doux mx-auto mb-3" />
             <p className="text-sm font-bold text-marine mb-1">
-              {search || activeSector ? 'Aucune offre ne correspond' : 'Aucune offre pour le moment'}
+              {search || activeSector ? t('emploi.no_match_title') : t('emploi.none_title')}
             </p>
             <p className="text-xs text-gris-texte">
-              {search || activeSector
-                ? 'Essayez d’élargir votre recherche ou un autre secteur.'
-                : 'Les premières offres des établissements arrivent bientôt.'}
+              {search || activeSector ? t('emploi.no_match_text') : t('emploi.none_text')}
             </p>
           </div>
         ) : (

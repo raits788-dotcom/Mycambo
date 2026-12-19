@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import ConditionalLayout from '@/components/layout/ConditionalLayout';
+import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +27,9 @@ export default function RootLayout({
         />
       </head>
       <body className="pb-16 md:pb-0">
-        <ConditionalLayout>{children}</ConditionalLayout>
+        <LanguageProvider>
+          <ConditionalLayout>{children}</ConditionalLayout>
+        </LanguageProvider>
       </body>
     </html>
   );

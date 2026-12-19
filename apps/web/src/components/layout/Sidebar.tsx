@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { X, Lock, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 interface SidebarProps {
   open: boolean;
@@ -10,7 +11,18 @@ interface SidebarProps {
   items: any[];
 }
 
+// Items fixes → clé de traduction (catégories DB laissées telles quelles).
+const NAV_KEYS: Record<string, string> = {
+  accueil: 'nav.home',
+  decouvrir: 'nav.discover',
+  annuaire: 'nav.directory',
+  annonces: 'nav.classifieds',
+  createurs: 'nav.creators',
+  partenaire: 'nav.partner',
+};
+
 export default function Sidebar({ open, onClose, items }: SidebarProps) {
+  const { t } = useLang();
   return (
     <>
       <div
@@ -56,7 +68,7 @@ export default function Sidebar({ open, onClose, items }: SidebarProps) {
                 )}
               >
                 {item.highlight && <Star size={14} className="fill-ic-or" />}
-                <span className="flex-1">{item.label}</span>
+                <span className="flex-1">{NAV_KEYS[item.id] ? t(NAV_KEYS[item.id]) : item.label}</span>
                 {!item.active && <Lock size={12} />}
               </Link>
               {item.submenu && item.active && (

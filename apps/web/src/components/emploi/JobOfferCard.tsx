@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { MapPin, Briefcase, Zap } from 'lucide-react';
 import type { PublicJobOffer } from '@/lib/ads';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 // Couleur du badge selon le type de contrat.
 const CONTRACT_STYLES: Record<string, string> = {
@@ -21,6 +22,7 @@ function isNew(publishedAt: string | null): boolean {
 }
 
 export default function JobOfferCard({ offer }: { offer: PublicJobOffer }) {
+  const { t } = useLang();
   const contractStyle = offer.contract_type
     ? CONTRACT_STYLES[offer.contract_type] || 'bg-gris-fond text-gris-texte'
     : '';
@@ -34,12 +36,12 @@ export default function JobOfferCard({ offer }: { offer: PublicJobOffer }) {
       <div className="absolute top-4 right-4 flex items-center gap-1.5">
         {offer.is_urgent && (
           <span className="text-[10px] font-extrabold px-2 py-1 rounded-full bg-rouge-khmer/10 text-rouge-khmer inline-flex items-center gap-1">
-            <Zap size={9} /> Urgent
+            <Zap size={9} /> {t('emploi.urgent')}
           </span>
         )}
         {fresh && (
           <span className="text-[10px] font-extrabold px-2 py-1 rounded-full bg-ic-vert/15 text-ic-vert">
-            Nouveau
+            {t('emploi.new')}
           </span>
         )}
         {offer.contract_type && (
@@ -91,10 +93,10 @@ export default function JobOfferCard({ offer }: { offer: PublicJobOffer }) {
 
       <div className="flex items-center justify-between">
         <span className="text-sm font-extrabold text-ic-vert">
-          {offer.salary || <span className="text-gris-doux font-bold text-xs">Salaire à négocier</span>}
+          {offer.salary || <span className="text-gris-doux font-bold text-xs">{t('emploi.salary_tbd')}</span>}
         </span>
         <span className="inline-flex items-center gap-1 text-xs font-bold text-marine">
-          <Briefcase size={13} /> Voir &amp; postuler →
+          <Briefcase size={13} /> {t('emploi.see_apply')} →
         </span>
       </div>
     </Link>

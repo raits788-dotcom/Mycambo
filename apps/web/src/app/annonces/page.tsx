@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Search, MapPin, Plus, Tag, Store, Wrench, Home as HomeIcon } from 'lucide-react';
 import { getAdCategories, getAdSettings, type AdCategory } from '@/lib/ads';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 // Couleurs de pastille par position (cohérentes avec le reste du site).
 const DOT_COLORS = [
@@ -13,15 +14,16 @@ const DOT_COLORS = [
   'bg-ic-bleu', 'bg-ic-rose', 'bg-ic-vert', 'bg-gris-doux',
 ];
 
-// Les 4 actions (filtrent la liste par intention).
+// Les 4 actions (filtrent la liste par intention). tKey = clé de traduction.
 const ACTIONS = [
-  { key: 'sell',    label: 'Vendre',    icon: Tag,       cls: 'bg-khmer' },
-  { key: 'rent',    label: 'Louer',     icon: HomeIcon,  cls: 'bg-ic-bleu' },
-  { key: 'search',  label: 'Cherche',   icon: Search,    cls: 'bg-ic-vert' },
-  { key: 'service', label: 'Services',  icon: Wrench,    cls: 'bg-ic-orange' },
+  { key: 'sell',    tKey: 'annonces.sell',          icon: Tag,       cls: 'bg-khmer' },
+  { key: 'rent',    tKey: 'annonces.rent',          icon: HomeIcon,  cls: 'bg-ic-bleu' },
+  { key: 'search',  tKey: 'annonces.search_intent', icon: Search,    cls: 'bg-ic-vert' },
+  { key: 'service', tKey: 'annonces.services',      icon: Wrench,    cls: 'bg-ic-orange' },
 ];
 
 export default function AnnoncesPage() {
+  const { t } = useLang();
   const [cats, setCats] = useState<AdCategory[]>([]);
   const [depositsOpen, setDepositsOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -51,13 +53,13 @@ export default function AnnoncesPage() {
         {/* En-tête */}
         <div className="text-center md:text-left mb-6">
           <div className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold mb-2">
-            Annonces
+            {t('annonces.kicker')}
           </div>
           <h1 className="text-2xl md:text-4xl font-extrabold leading-[1.1] mb-2">
-            Achetez, vendez, <span className="text-ic-or">louez</span> au Cambodge.
+            {t('annonces.title_1')} <span className="text-ic-or">{t('annonces.title_2')}</span>
           </h1>
           <p className="text-sm text-white/80 max-w-md mx-auto md:mx-0">
-            Petites annonces entre particuliers et professionnels.
+            {t('annonces.subtitle')}
           </p>
         </div>
 
@@ -67,13 +69,13 @@ export default function AnnoncesPage() {
             <Search size={18} className="text-gris-doux ml-2 flex-shrink-0" />
             <input
               type="text"
-              placeholder="Honda Dream, appartement 2 chambres…"
+              placeholder={t('annonces.search_placeholder')}
               className="flex-1 py-2 text-sm text-ink placeholder:text-gris-doux focus:outline-none bg-transparent"
             />
           </div>
           <div className="flex items-center gap-1.5 mt-2 text-xs text-white/85">
             <MapPin size={13} />
-            <span className="font-bold">Tout le Cambodge</span>
+            <span className="font-bold">{t('common.all_cambodia')}</span>
           </div>
 
           {/* 4 boutons d'action */}
@@ -86,7 +88,7 @@ export default function AnnoncesPage() {
                   className={`${a.cls} rounded-xl py-2.5 flex flex-col items-center gap-1 text-white font-bold text-[11px] opacity-95`}
                 >
                   <Icon size={16} />
-                  {a.label}
+                  {t(a.tKey)}
                 </div>
               );
             })}
@@ -96,7 +98,7 @@ export default function AnnoncesPage() {
         {/* Grille des 12 catégories (base) */}
         <div className="mt-8">
           <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-            Parcourir par catégorie
+            {t('annonces.browse_categories')}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
             {loading
@@ -115,7 +117,9 @@ export default function AnnoncesPage() {
                     <div className="min-w-0">
                       <div className="font-extrabold text-white text-xs leading-tight truncate">{c.name}</div>
                       <div className="text-[10px] text-white/55">
-                        {c.count ? `${c.count} annonce${c.count > 1 ? 's' : ''}` : 'Bientôt'}
+                        {c.count
+                          ? `${c.count} ${c.count > 1 ? t('annonces.ad_many') : t('annonces.ad_one')}`
+                          : t('common.soon')}
                       </div>
                     </div>
                   </Link>
@@ -130,11 +134,11 @@ export default function AnnoncesPage() {
               href="/annonces/publier"
               className="inline-flex items-center gap-2 bg-ic-or text-marine-dark font-extrabold px-6 py-3 rounded-full hover:brightness-105 transition-all text-sm shadow-cb-md"
             >
-              <Plus size={17} /> Publier une annonce
+              <Plus size={17} /> {t('annonces.publish')}
             </Link>
           ) : (
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-white font-bold px-6 py-3 rounded-full text-sm">
-              <Store size={16} /> Dépôt d&apos;annonces — bientôt disponible
+              <Store size={16} /> {t('annonces.deposit_soon')}
             </div>
           )}
         </div>

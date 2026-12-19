@@ -6,9 +6,17 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ANNONCES_SUBNAV } from '@/lib/nav-config';
 import { getAdSettings } from '@/lib/ads';
+import { useLang } from '@/lib/i18n/LanguageContext';
+
+// href d'onglet → clé de traduction.
+const SUBNAV_KEYS: Record<string, string> = {
+  '/annonces': 'subnav.all_classifieds',
+  '/emploi': 'subnav.jobs',
+};
 
 export default function AnnoncesSubNav() {
   const pathname = usePathname();
+  const { t } = useLang();
   const [depositsOpen, setDepositsOpen] = useState(false);
 
   // Dépôt verrouillé (Phase 1) → le CTA affiche "Bientôt disponible"
@@ -17,7 +25,7 @@ export default function AnnoncesSubNav() {
 
   // Le libellé du CTA dépend de la page (Annonces vs Emploi).
   const isEmploi = pathname?.startsWith('/emploi');
-  const ctaLabel = isEmploi ? 'Publier une offre' : 'Déposer une annonce';
+  const ctaLabel = isEmploi ? t('subnav.publish_job') : t('subnav.deposit_ad');
   const ctaHref = isEmploi ? '/emploi/publier' : '/annonces/publier';
 
   return (
@@ -40,7 +48,7 @@ export default function AnnoncesSubNav() {
                     : 'text-gris-texte border-transparent hover:text-marine hover:border-marine/30'
                 )}
               >
-                {item.label}
+                {SUBNAV_KEYS[item.href] ? t(SUBNAV_KEYS[item.href]) : item.label}
               </Link>
             );
           })}
@@ -60,7 +68,7 @@ export default function AnnoncesSubNav() {
                 className="inline-flex items-center gap-2 bg-gris-fond border border-gris-ligne text-gris-doux text-sm font-bold px-5 py-2 rounded-full whitespace-nowrap cursor-default"
                 title="Bientôt disponible"
               >
-                {ctaLabel} — bientôt
+                {ctaLabel} — {t('common.soon')}
               </span>
             )}
           </div>
