@@ -67,3 +67,20 @@ export async function getAdSettings(): Promise<AdSettings> {
     return { deposits_open: false, payments_enabled: false };
   }
 }
+
+export type JobSector = { id: string; name: string; slug: string; icon: string | null; count?: number };
+
+// Secteurs d'emploi (pilotés en base). Les offres (table jobs) viendront en
+// Phase 2 ; pour l'instant le compteur reste à 0.
+export async function getJobSectors(): Promise<JobSector[]> {
+  try {
+    const { data } = await sb()
+      .from('job_sectors')
+      .select('id, name, slug, icon, position')
+      .eq('is_active', true)
+      .order('position');
+    return (data || []).map((s: any) => ({ id: s.id, name: s.name, slug: s.slug, icon: s.icon, count: 0 }));
+  } catch {
+    return [];
+  }
+}

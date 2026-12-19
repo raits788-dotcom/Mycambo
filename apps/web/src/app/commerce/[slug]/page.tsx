@@ -104,11 +104,26 @@ export default function CommercePage() {
       const categoryName = business.categories?.name || '';
       const isAssoc = categoryName.toLowerCase().includes('association');
 
+      // Noms des sous-catégories secondaires (multi-catégorie).
+      let secondaryNames: string[] = [];
+      const secIds = Array.isArray(business.secondary_category_ids) ? business.secondary_category_ids : [];
+      if (secIds.length) {
+        try {
+          const { data: secCats } = await supabase
+            .from('categories').select('id, name').in('id', secIds);
+          // Conserve l'ordre de secIds.
+          secondaryNames = secIds
+            .map((id: string) => (secCats || []).find((c: any) => c.id === id)?.name)
+            .filter((n: unknown): n is string => typeof n === 'string');
+        } catch { /* ignore */ }
+      }
+
       setCommerce({
         ...business,
         type: isAssoc ? 'association' : 'commerce',
         typeLabel: categoryName || 'Établissement',
         category: categoryName,
+        secondaryCategories: secondaryNames,
         city: business.city || (business.tenants as any)?.city,
         image: business.photos?.[0]
           || 'https://images.unsplash.com/photo-1497486751825-1233686d5d80?q=85&w=1600&auto=format&fit=crop',
@@ -249,6 +264,11 @@ export default function CommercePage() {
                 <span className="bg-ic-or text-marine-dark font-bold px-2.5 py-1 rounded-full">
                   {commerce.typeLabel}
                 </span>
+                {Array.isArray(commerce.secondaryCategories) && commerce.secondaryCategories.map((n: string) => (
+                  <span key={n} className="bg-white/20 border border-white/30 font-bold px-2.5 py-1 rounded-full">
+                    {n}
+                  </span>
+                ))}
                 {commerce.city && <span>{commerce.city}</span>}
               </div>
 
