@@ -2360,3 +2360,39 @@ export async function updateAdStatus(id: string, status: string, rejection_reaso
   const { error } = await supabase.from('ads').update(patch).eq('id', id);
   if (error) throw error;
 }
+
+// ── Offres d'emploi publiées par les partenaires (supervision superadmin) ────
+// Publication directe : pas de modération. Cette liste sert à surveiller et,
+// si besoin (abus), désactiver une offre.
+export async function getPartnerJobOffers(filter?: 'active' | 'inactive' | 'all') {
+  const supabase = getSupabase();
+  let q = supabase
+    .from('job_offers')
+    .select('id, title, contract_type, location, salary, is_active, published_at, created_at, business:businesses(name, slug, city), sector:job_sectors(name, icon)')
+    .order('published_at', { ascending: false });
+  if (filter === 'active') q = q.eq('is_active', true);
+  if (filter === 'inactive') q = q.eq('is_active', false);
+  const { data, error } = await q;
+  if (error) { console.error('getPartnerJobOffers error:', error); return []; }
+  return data || [];
+}
+
+// Active/désactive une offre (modération a posteriori).
+export async function setJobOfferActive(id: string, isActive: boolean) {
+  const supabase = getSupabase();
+  const { error } = await supabase.from('job_offers').update({ is_active: isActive }).eq('id', id);
+  if (error) throw error;
+}
+
+// Nombre d'offres publiées dans les N derniers jours (badge de notification).
+export async function getRecentJobOffersCount(days = 7): Promise<number> {
+  const supabase = getSupabase();
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const { count, error } = await supabase
+    .from('job_offers')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true)
+    .gte('published_at', since);
+  if (error) return 0;
+  return count || 0;
+}

@@ -455,7 +455,7 @@ export async function getJobOffersForBusiness(businessId: string) {
 export async function createJobOffer(payload: {
   business_id: string; tenant_id?: string | null;
   title: string; description?: string; contract_type?: string;
-  location?: string; salary?: string;
+  location?: string; salary?: string; sector_id?: string | null;
 }) {
   const { error } = await supabase().from('job_offers').insert({
     business_id: payload.business_id,
@@ -465,8 +465,19 @@ export async function createJobOffer(payload: {
     contract_type: payload.contract_type ?? null,
     location: payload.location ?? null,
     salary: payload.salary ?? null,
+    sector_id: payload.sector_id ?? null,
   });
   if (error) throw error;
+}
+
+// Secteurs d'emploi (pour le select du formulaire partenaire).
+export async function getJobSectorsList() {
+  const { data } = await supabase()
+    .from('job_sectors')
+    .select('id, name, slug, icon')
+    .eq('is_active', true)
+    .order('position');
+  return data || [];
 }
 
 export async function toggleJobOffer(id: string, isActive: boolean) {

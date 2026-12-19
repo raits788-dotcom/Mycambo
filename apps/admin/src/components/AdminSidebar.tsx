@@ -29,11 +29,17 @@ import {
   Tag, // ← Ajouté pour les catégories
   MapPin, // villes
   Megaphone, // annonces
+  Briefcase, // emploi
   HeartHandshake, // ← Gérance myCAMBO (associations importées)
 } from 'lucide-react';
 import { cn } from '@my-cambo/utils';
 import { getCurrentAdmin, getInitials } from '@/lib/auth';
-import { getPendingCount, getUnreadNotificationCount, getPendingRequestsCount } from '@/lib/services';
+import {
+  getPendingCount,
+  getUnreadNotificationCount,
+  getPendingRequestsCount,
+  getRecentJobOffersCount,
+} from '@/lib/services';
 
 interface NavItem {
   id: string;
@@ -85,6 +91,7 @@ const NAV_SECTIONS: NavSection[] = [
       { id: 'categories', label: 'Catégories', icon: Tag, href: '/categories' },
       { id: 'villes', label: 'Villes', icon: MapPin, href: '/villes' },
       { id: 'annonces', label: 'Annonces', icon: Megaphone, href: '/annonces' },
+      { id: 'emploi', label: 'Emploi', icon: Briefcase, href: '/emploi' },
     ],
   },
   {
@@ -106,6 +113,7 @@ export default function AdminSidebar() {
   const [pendingCount, setPendingCount] = useState(0);
   const [notifCount, setNotifCount] = useState(0);
   const [requestsCount, setRequestsCount] = useState(0);
+  const [recentJobsCount, setRecentJobsCount] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -117,6 +125,7 @@ export default function AdminSidebar() {
       setPendingCount(count);
       setNotifCount(await getUnreadNotificationCount());
       setRequestsCount(await getPendingRequestsCount());
+      setRecentJobsCount(await getRecentJobOffersCount(7));
     })();
   }, [pathname]);
 
@@ -180,6 +189,7 @@ export default function AdminSidebar() {
                   item.id === 'verifications' ? pendingCount
                   : item.id === 'notifications' ? notifCount
                   : item.id === 'demandes' ? requestsCount
+                  : item.id === 'emploi' ? recentJobsCount
                   : 0;
                 const showBadge = badgeValue > 0;
 
