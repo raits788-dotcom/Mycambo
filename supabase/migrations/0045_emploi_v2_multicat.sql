@@ -58,7 +58,10 @@ alter table public.businesses
   add column if not exists other_subcategory text;
 
 -- ─── C. Vue publique : n'exposer que les offres NON expirées ────────────────
-create or replace view public.public_job_offers
+-- DROP puis CREATE : on ajoute des colonnes au milieu (expires_at, is_urgent),
+-- ce que CREATE OR REPLACE VIEW interdit (réordonnancement des colonnes).
+drop view if exists public.public_job_offers;
+create view public.public_job_offers
 with (security_invoker = true) as
 select
   j.id,
