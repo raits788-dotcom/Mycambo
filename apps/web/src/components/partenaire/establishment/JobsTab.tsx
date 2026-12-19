@@ -22,6 +22,7 @@ import {
   deleteJobOffer,
   getApplicationsForBusiness,
   setApplicationStatus,
+  getJobSectorsList,
 } from '@/lib/services';
 
 interface JobsTabProps {
@@ -54,9 +55,12 @@ type Application = {
 
 const CONTRACT_TYPES = ['CDI', 'CDD', 'Stage', 'Saisonnier'];
 
+type Sector = { id: string; name: string; slug: string; icon: string | null };
+
 const EMPTY_FORM = {
   title: '',
   contract_type: 'CDI',
+  sector_id: '',
   location: '',
   salary: '',
   description: '',
@@ -90,9 +94,14 @@ function formatDate(value: string | null): string {
 export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
   const [jobs, setJobs] = useState<JobOffer[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
+  const [sectors, setSectors] = useState<Sector[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+
+  useEffect(() => {
+    getJobSectorsList().then((list) => setSectors((list as Sector[]) || []));
+  }, []);
 
   const reload = async () => {
     setLoading(true);
@@ -127,6 +136,7 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
         title: form.title.trim(),
         description: form.description.trim() || undefined,
         contract_type: form.contract_type || undefined,
+        sector_id: form.sector_id || undefined,
         location: form.location.trim() || undefined,
         salary: form.salary.trim() || undefined,
       });
@@ -180,7 +190,7 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
             Mes offres d&apos;emploi
           </h2>
           <p className="text-xs text-gris-texte">
-            Publiez vos offres d&apos;emploi sur votre fiche publique.
+            Publiez vos offres sur votre fiche publique et sur la page Emploi de myCAMBO.
           </p>
         </div>
 
@@ -227,6 +237,24 @@ export default function JobsTab({ establishment, onUpdate }: JobsTabProps) {
                 {CONTRACT_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-marine mb-1">
+                Secteur
+              </label>
+              <select
+                value={form.sector_id}
+                onChange={(e) => setForm({ ...form, sector_id: e.target.value })}
+                className="w-full text-sm border border-gris-ligne rounded-lg px-3 py-2 focus:outline-none focus:border-marine bg-white"
+              >
+                <option value="">— Choisir un secteur —</option>
+                {sectors.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.icon ? `${s.icon} ` : ''}{s.name}
                   </option>
                 ))}
               </select>
