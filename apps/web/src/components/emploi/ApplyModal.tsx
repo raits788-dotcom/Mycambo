@@ -30,6 +30,9 @@ export default function ApplyModal({
       candidate_email: form.email.trim() || undefined,
       candidate_phone: form.phone.trim() || undefined,
       message: form.message.trim() || undefined,
+      offer_title: offer.title,
+      business_name: offer.business_name,
+      business_slug: offer.business_slug,
     });
     setSending(false);
     if (res.ok) setDone(true);

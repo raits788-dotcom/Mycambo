@@ -107,6 +107,7 @@ export type PublicJobOffer = {
   salary: string | null;
   sector_id: string | null;
   published_at: string | null;
+  is_urgent: boolean;
   business_id: string;
   business_name: string;
   business_slug: string;
@@ -132,6 +133,7 @@ function mapOffer(o: any): PublicJobOffer {
     salary: o.salary,
     sector_id: o.sector_id,
     published_at: o.published_at,
+    is_urgent: !!o.is_urgent,
     business_id: o.business_id,
     business_name: o.business_name,
     business_slug: o.business_slug,
@@ -193,6 +195,10 @@ export async function applyToJobOffer(payload: {
   candidate_email?: string;
   candidate_phone?: string;
   message?: string;
+  // Contexte pour l'email de notification au partenaire.
+  offer_title?: string;
+  business_name?: string;
+  business_slug?: string;
 }): Promise<{ ok: boolean; error?: string }> {
   try {
     const { error } = await sb().from('job_applications').insert({
@@ -203,8 +209,76 @@ export async function applyToJobOffer(payload: {
       candidate_phone: payload.candidate_phone || null,
       message: payload.message || null,
     });
-    return error ? { ok: false, error: error.message } : { ok: true };
+    if (error) return { ok: false, error: error.message };
+
+    // Notifie le partenaire par email (best-effort, ne bloque jamais la candidature).
+    notifyPartnerOfApplication(payload).catch(() => {});
+    return { ok: true };
   } catch (e: any) {
     return { ok: false, error: e?.message || 'Erreur' };
   }
+}
+
+// Envoie au partenaire un email indiquant l'offre concernée + les coordonnées
+// du candidat, pour qu'il puisse le recontacter directement.
+async function notifyPartnerOfApplication(payload: {
+  business_id: string;
+  candidate_name: string;
+  candidate_email?: string;
+  candidate_phone?: string;
+  message?: string;
+  offer_title?: string;
+  business_name?: string;
+  business_slug?: string;
+}): Promise<void> {
+  const client = sb();
+  // Récupère l'email de contact du partenaire (business puis tenant).
+  const { data: biz } = await client
+    .from('businesses')
+    .select('email, name, tenant_id, tenants(email)')
+    .eq('id', payload.business_id)
+    .maybeSingle();
+  const to = (biz as any)?.email || (biz as any)?.tenants?.email;
+  if (!to) return;
+
+  const offerTitle = payload.offer_title || 'votre offre';
+  const bizName = payload.business_name || (biz as any)?.name || 'votre établissement';
+  const slug = payload.business_slug;
+  const esc = (s: string) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const html = `
+    <div style="font-family:system-ui,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1e2a5a">
+      <div style="background:#1e2a5a;color:#fff;padding:18px 20px;border-radius:12px 12px 0 0">
+        <div style="font-size:12px;letter-spacing:2px;opacity:.75;font-weight:700">MYCAMBO · EMPLOI</div>
+        <div style="font-size:18px;font-weight:800;margin-top:4px">Nouvelle candidature reçue</div>
+      </div>
+      <div style="border:1px solid #e4e8f0;border-top:none;border-radius:0 0 12px 12px;padding:20px">
+        <p style="font-size:14px;line-height:1.5">
+          Bonjour <b>${esc(bizName)}</b>,<br>
+          Vous avez reçu une candidature en réponse à votre offre
+          <b>« ${esc(offerTitle)} »</b>.
+        </p>
+        <div style="background:#f4f6fb;border-radius:10px;padding:14px;margin:14px 0">
+          <div style="font-size:12px;color:#6b7488;font-weight:700;text-transform:uppercase;margin-bottom:8px">Le candidat</div>
+          <div style="font-size:14px"><b>${esc(payload.candidate_name)}</b></div>
+          ${payload.candidate_email ? `<div style="font-size:13px;margin-top:4px">✉️ <a href="mailto:${esc(payload.candidate_email)}" style="color:#2f80ed">${esc(payload.candidate_email)}</a></div>` : ''}
+          ${payload.candidate_phone ? `<div style="font-size:13px;margin-top:4px">📞 ${esc(payload.candidate_phone)}</div>` : ''}
+          ${payload.message ? `<div style="font-size:13px;margin-top:10px;padding-top:10px;border-top:1px solid #e4e8f0;color:#55607a">${esc(payload.message)}</div>` : ''}
+        </div>
+        <p style="font-size:13px;color:#55607a;line-height:1.5">
+          👉 Recontactez directement le candidat par email ou téléphone ci-dessus.
+          Vous pouvez aussi gérer cette candidature dans votre espace partenaire.
+        </p>
+        ${slug ? `<a href="https://dev.mycambo.net/commerce/${esc(slug)}" style="display:inline-block;background:#1e2a5a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:20px;margin-top:6px">Voir mon espace</a>` : ''}
+      </div>
+    </div>`;
+
+  await client.functions.invoke('send-email', {
+    body: {
+      to,
+      subject: `Nouvelle candidature — ${offerTitle}`,
+      html,
+      tenant_id: (biz as any)?.tenant_id || null,
+    },
+  });
 }

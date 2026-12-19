@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getPublicJobOffer, type PublicJobOffer } from '@/lib/ads';
 import ApplyModal from '@/components/emploi/ApplyModal';
+import ShareOffer from '@/components/emploi/ShareOffer';
 
 function formatDate(value: string | null): string {
   if (!value) return '';
@@ -87,6 +88,11 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </div>
           <div className="flex gap-2 flex-wrap">
+            {offer.is_urgent && (
+              <span className="text-[11px] font-bold bg-rouge-khmer px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+                ⚡ Urgent
+              </span>
+            )}
             {offer.contract_type && (
               <span className="text-[11px] font-bold bg-white/15 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
                 <Briefcase size={12} /> {offer.contract_type}
@@ -143,6 +149,11 @@ export default function JobOfferDetailPage({ params }: { params: Promise<{ id: s
           >
             Voir la fiche de l’établissement →
           </Link>
+        </div>
+
+        {/* Partage */}
+        <div className="bg-white rounded-xl border border-gris-ligne p-4">
+          <ShareOffer title={offer.title} business={offer.business_name} />
         </div>
 
         {/* Boutons (desktop) */}
