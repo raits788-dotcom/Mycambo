@@ -2319,3 +2319,44 @@ export async function getClaimInvitations() {
     tenant: Array.isArray(r.tenants) ? r.tenants[0] : r.tenants,
   }));
 }
+
+// ============================================================================
+// ANNONCES (Phase 1 — modération + réglages)
+// ============================================================================
+
+export async function getAdSettings() {
+  const supabase = getSupabase();
+  const { data } = await supabase
+    .from('ad_settings').select('*').eq('id', 1).maybeSingle();
+  return data || { deposits_open: false, payments_enabled: false };
+}
+
+export async function updateAdSettings(patch: { deposits_open?: boolean; payments_enabled?: boolean }) {
+  const supabase = getSupabase();
+  const { error } = await supabase
+    .from('ad_settings')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', 1);
+  if (error) throw error;
+}
+
+export async function getAds(status?: string) {
+  const supabase = getSupabase();
+  let q = supabase
+    .from('ads')
+    .select('*, ad_categories(name, icon)')
+    .order('created_at', { ascending: false });
+  if (status && status !== 'all') q = q.eq('status', status);
+  const { data, error } = await q;
+  if (error) { console.error('getAds error:', error); return []; }
+  return data || [];
+}
+
+export async function updateAdStatus(id: string, status: string, rejection_reason?: string) {
+  const supabase = getSupabase();
+  const patch: any = { status, updated_at: new Date().toISOString() };
+  if (status === 'approved') patch.published_at = new Date().toISOString();
+  if (rejection_reason !== undefined) patch.rejection_reason = rejection_reason;
+  const { error } = await supabase.from('ads').update(patch).eq('id', id);
+  if (error) throw error;
+}
