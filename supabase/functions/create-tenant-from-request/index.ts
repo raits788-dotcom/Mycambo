@@ -280,6 +280,12 @@ serve(async (req) => {
         const estSlug = `${slugify(name)}-${Math.random().toString(36).substring(2, 8)}`;
         const categoryId = await resolveCategoryId(est);
 
+        // Sous-catégories secondaires (0 à 2) — déclarées au wizard. On ne garde
+        // que des ids valides, différents de la principale, max 2.
+        const secondaryIds = (Array.isArray(est?.secondary_category_ids) ? est.secondary_category_ids : [])
+          .filter((id: unknown): id is string => typeof id === "string" && id.length > 0 && id !== categoryId)
+          .slice(0, 2);
+
         // Photos : par établissement si fournies, sinon celles de la demande.
         const estPhotos = Array.isArray(est?.photos) && est.photos.length
           ? est.photos.filter((u: unknown): u is string => typeof u === "string" && u.length > 0)
@@ -297,6 +303,7 @@ serve(async (req) => {
           name,
           slug: estSlug,
           category_id: categoryId,
+          secondary_category_ids: secondaryIds,
           // accroche -> description ; présentation -> long_description
           description: est?.tagline || est?.description || request.message || null,
           long_description: est?.description || null,

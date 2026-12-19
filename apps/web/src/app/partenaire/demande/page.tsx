@@ -18,8 +18,9 @@ export interface DemandeEstablishment {
   // Identité (étape 2)
   name: string;
   family_slug: string;    // famille (catégorie racine) choisie
-  category_id: string;    // sous-catégorie choisie (id en base)
-  category: string;       // libellé sous-catégorie (compat + Edge fallback slug)
+  category_id: string;    // sous-catégorie PRINCIPALE (id en base)
+  category: string;       // libellé sous-catégorie principale (compat + Edge fallback slug)
+  secondary_category_ids: string[]; // sous-catégories secondaires (0 à 2, max 3 au total)
   city: string;
   address: string;
   website_url: string;
@@ -65,7 +66,7 @@ export interface WizardData {
 }
 
 const EMPTY_ESTABLISHMENT: DemandeEstablishment = {
-  name: '', family_slug: '', category_id: '', category: '',
+  name: '', family_slug: '', category_id: '', category: '', secondary_category_ids: [],
   city: '', address: '', website_url: '', facebook_url: '', google_maps_url: '',
   tagline: '', description: '', public_phone: '', public_email: '',
   hours: '', services: [], price_range: '', languages: [],

@@ -13,11 +13,13 @@ interface Props {
 }
 
 const EMPTY: DemandeEstablishment = {
-  name: '', family_slug: '', category_id: '', category: '',
+  name: '', family_slug: '', category_id: '', category: '', secondary_category_ids: [],
   city: '', address: '', website_url: '', facebook_url: '', google_maps_url: '',
   tagline: '', description: '', public_phone: '', public_email: '',
   hours: '', services: [], price_range: '', languages: [],
 };
+
+const MAX_SUBCATS = 3; // 1 principale + jusqu'à 2 secondaires
 
 export default function Step2Establishments({ data, updateData }: Props) {
   const { t } = useWizardLang();
@@ -58,15 +60,47 @@ export default function Step2Establishments({ data, updateData }: Props) {
     updateData({ establishments: updated });
   };
 
-  // Changement de famille : réinitialise la sous-catégorie.
+  // Changement de famille : réinitialise toutes les sous-catégories.
   const onFamily = (index: number, familySlug: string) => {
-    patch(index, { family_slug: familySlug, category_id: '', category: '' });
+    patch(index, { family_slug: familySlug, category_id: '', category: '', secondary_category_ids: [] });
   };
 
-  // Changement de sous-catégorie : stocke id + libellé (+ slug via category).
-  const onSubcat = (index: number, catId: string, family: CategoryFamily) => {
-    const child = family.children.find((c) => c.id === catId);
-    patch(index, { category_id: catId, category: child?.slug || '' });
+  // Clic sur une sous-catégorie (système de puces, max 3).
+  // La PREMIÈRE sélectionnée devient la principale (category_id). Les suivantes
+  // vont dans secondary_category_ids. Re-cliquer retire ; retirer la principale
+  // promeut la première secondaire en principale.
+  const toggleSubcat = (index: number, catId: string, family: CategoryFamily) => {
+    const est = data.establishments[index];
+    const primary = est.category_id;
+    const secondary = est.secondary_category_ids || [];
+    const isSelected = primary === catId || secondary.includes(catId);
+
+    if (isSelected) {
+      // Retrait
+      if (primary === catId) {
+        // La principale part → promeut la 1re secondaire.
+        const [newPrimary, ...rest] = secondary;
+        const child = family.children.find((c) => c.id === newPrimary);
+        patch(index, {
+          category_id: newPrimary || '',
+          category: child?.slug || '',
+          secondary_category_ids: rest,
+        });
+      } else {
+        patch(index, { secondary_category_ids: secondary.filter((id) => id !== catId) });
+      }
+      return;
+    }
+
+    // Ajout (si on n'a pas atteint le max)
+    const total = (primary ? 1 : 0) + secondary.length;
+    if (total >= MAX_SUBCATS) return;
+    if (!primary) {
+      const child = family.children.find((c) => c.id === catId);
+      patch(index, { category_id: catId, category: child?.slug || '' });
+    } else {
+      patch(index, { secondary_category_ids: [...secondary, catId] });
+    }
   };
 
   return (
@@ -127,19 +161,54 @@ export default function Step2Establishments({ data, updateData }: Props) {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_subcat_label}</label>
-                  <select
-                    value={est.category_id}
-                    onChange={(e) => family && onSubcat(index, e.target.value, family)}
-                    disabled={!family || family.children.length === 0}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none disabled:opacity-60"
-                  >
-                    <option value="">{family ? t.s2_choose : t.s2_choose_family_first}</option>
-                    {(family?.children || []).map((c) => (
-                      <option key={c.id} value={c.id}>{c.icon ? c.icon + ' ' : ''}{c.name}</option>
-                    ))}
-                  </select>
+                <div className="md:col-span-2">
+                  <label className="flex items-center justify-between text-[10px] font-bold text-gris-texte uppercase mb-1.5">
+                    <span>{t.s2_subcat_label}</span>
+                    {family && (
+                      <span className="text-gris-doux normal-case font-semibold">
+                        {((est.category_id ? 1 : 0) + (est.secondary_category_ids?.length || 0))} / {MAX_SUBCATS} max
+                      </span>
+                    )}
+                  </label>
+                  {!family ? (
+                    <div className="text-xs text-gris-doux italic py-1">{t.s2_choose_family_first}</div>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap gap-1.5">
+                        {family.children.map((c) => {
+                          const isPrimary = est.category_id === c.id;
+                          const isSecondary = (est.secondary_category_ids || []).includes(c.id);
+                          const on = isPrimary || isSecondary;
+                          const total = (est.category_id ? 1 : 0) + (est.secondary_category_ids?.length || 0);
+                          const full = !on && total >= MAX_SUBCATS;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              disabled={full}
+                              onClick={() => toggleSubcat(index, c.id, family)}
+                              className={
+                                'text-xs font-bold px-3 py-1.5 rounded-full border transition-colors ' +
+                                (isPrimary
+                                  ? 'bg-marine text-white border-marine'
+                                  : isSecondary
+                                  ? 'bg-marine/10 text-marine border-marine/30'
+                                  : full
+                                  ? 'bg-white text-gris-doux border-gris-ligne opacity-40 cursor-not-allowed'
+                                  : 'bg-white text-gris-texte border-gris-ligne hover:border-marine')
+                              }
+                            >
+                              {c.icon ? c.icon + ' ' : ''}{c.name}
+                              {isPrimary && <span className="ml-1 text-[9px] opacity-80">• principale</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[10px] text-gris-doux mt-1.5">
+                        La 1ʳᵉ choisie est la catégorie principale (classement, icône). Jusqu&apos;à {MAX_SUBCATS} au total.
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <div>

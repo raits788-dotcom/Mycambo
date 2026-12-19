@@ -1,12 +1,24 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ANNONCES_SUBNAV } from '@/lib/nav-config';
+import { getAdSettings } from '@/lib/ads';
 
 export default function AnnoncesSubNav() {
   const pathname = usePathname();
+  const [depositsOpen, setDepositsOpen] = useState(false);
+
+  // Dépôt verrouillé (Phase 1) → le CTA affiche "Bientôt disponible"
+  // au lieu de renvoyer vers une page inexistante (/annonces/publier).
+  useEffect(() => { getAdSettings().then((s) => setDepositsOpen(s.deposits_open)); }, []);
+
+  // Le libellé du CTA dépend de la page (Annonces vs Emploi).
+  const isEmploi = pathname?.startsWith('/emploi');
+  const ctaLabel = isEmploi ? 'Publier une offre' : 'Déposer une annonce';
+  const ctaHref = isEmploi ? '/emploi/publier' : '/annonces/publier';
 
   return (
     <div
@@ -33,15 +45,24 @@ export default function AnnoncesSubNav() {
             );
           })}
 
-          {/* CTA à droite */}
+          {/* CTA à droite — verrouillé tant que le dépôt est fermé */}
           <div className="ml-auto pl-4 flex-shrink-0">
-            <Link
-              href="/annonces/publier"
-              className="inline-flex items-center gap-2 bg-marine text-white text-sm font-bold px-5 py-2 rounded-full hover:bg-marine-dark transition-colors whitespace-nowrap"
-            >
-              Déposer une annonce
-              <span aria-hidden>→</span>
-            </Link>
+            {depositsOpen ? (
+              <Link
+                href={ctaHref}
+                className="inline-flex items-center gap-2 bg-marine text-white text-sm font-bold px-5 py-2 rounded-full hover:bg-marine-dark transition-colors whitespace-nowrap"
+              >
+                {ctaLabel}
+                <span aria-hidden>→</span>
+              </Link>
+            ) : (
+              <span
+                className="inline-flex items-center gap-2 bg-gris-fond border border-gris-ligne text-gris-doux text-sm font-bold px-5 py-2 rounded-full whitespace-nowrap cursor-default"
+                title="Bientôt disponible"
+              >
+                {ctaLabel} — bientôt
+              </span>
+            )}
           </div>
         </div>
       </div>
