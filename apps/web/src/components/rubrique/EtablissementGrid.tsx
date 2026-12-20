@@ -8,12 +8,14 @@ import CommonFilterBar, { type CommonFilterValue, type FilterOption } from '@/co
 import { getLabelCatalog } from '@/lib/levels';
 import { getCities, type City } from '@/lib/cities';
 import { getAmenitiesForCategory } from '@/lib/amenities';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const EMPTY_FILTER: CommonFilterValue = {
   q: '', city: '', level: '', labels: [], subcategory: '', amenities: [], priceRange: '',
 };
-const LEVELS = [
-  { id: '', label: 'Tous niveaux' },
+// 'allKey' pour le seul libellé traduisible ; Bronze/Silver/Gold/Platine = marque.
+const LEVELS_BASE = [
+  { id: '', allKey: true, label: 'Tous niveaux' },
   { id: 'verifie', label: '🥉 Bronze' },
   { id: 'premium', label: '🥈 Silver' },
   { id: 'exception', label: '🥇 Gold' },
@@ -29,6 +31,8 @@ interface Props {
 }
 
 export default function EtablissementGrid({ typeSlug, childSlugs, initialData }: Props) {
+  const { t } = useLang();
+  const LEVELS = LEVELS_BASE.map((l) => (l.allKey ? { ...l, label: t('grid.all_levels') } : l));
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [labelCatalog, setLabelCatalog] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -215,7 +219,7 @@ export default function EtablissementGrid({ typeSlug, childSlugs, initialData }:
     return (
       <div className="p-12 text-center">
         <Loader2 size={24} className="text-marine animate-spin mx-auto mb-3" />
-        <p className="text-sm text-gris-texte">Chargement...</p>
+        <p className="text-sm text-gris-texte">{t('common.loading')}</p>
       </div>
     );
   }
@@ -238,9 +242,9 @@ export default function EtablissementGrid({ typeSlug, childSlugs, initialData }:
 
       {filtered.length === 0 ? (
         <div className="bg-white rounded-xl border border-gris-ligne p-12 text-center">
-          <p className="text-sm text-gris-texte">Aucun établissement trouvé.</p>
+          <p className="text-sm text-gris-texte">{t('grid.none_found')}</p>
           <p className="text-xs text-gris-doux mt-1">
-            Essayez de modifier vos filtres.
+            {t('grid.adjust_filters')}
           </p>
         </div>
       ) : (

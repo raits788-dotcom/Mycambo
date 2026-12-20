@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 // ===== Tes 7 images 16:9, en pleine résolution =====
 const SLIDES = [
@@ -48,6 +49,7 @@ const SLIDES = [
 const DURATION = 6000;
 
 export default function HeroCarousel() {
+  const { t } = useLang();
   const [current, setCurrent] = useState(0);
 
   const goTo = useCallback((index: number) => {
@@ -94,20 +96,18 @@ export default function HeroCarousel() {
             <div className="flex items-center gap-3 mb-5">
               <span className="h-px w-10 bg-white/60" />
               <span className="text-xs uppercase tracking-[0.3em] text-white/80 font-bold">
-                Royaume du Cambodge
+                {t('hero.kingdom')}
               </span>
             </div>
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05] tracking-tight mb-6">
-              Le Cambodge
+              {t('hero.title_1')}
               <br />
-              <span className="text-ic-or">se dévoile.</span>
+              <span className="text-ic-or">{t('hero.title_2')}</span>
             </h1>
 
             <p className="text-lg md:text-xl text-white/90 leading-relaxed mb-8 max-w-xl">
-              Un pays de temples millénaires, d&apos;artisans au savoir-faire
-              rare, de saveurs uniques et d&apos;hospitalité légendaire.
-              Rencontrez ceux qui font vivre le Cambodge.
+              {t('hero.desc')}
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -116,7 +116,7 @@ export default function HeroCarousel() {
                 size="lg"
                 className="bg-white text-marine hover:bg-white/90"
               >
-                Explorer le pays
+                {t('hero.explore_country')}
               </Button>
               <Button
                 href="/partenaire"
@@ -124,7 +124,7 @@ export default function HeroCarousel() {
                 size="lg"
                 className="border-white/40 text-white hover:bg-white/10 hover:border-white"
               >
-                Devenir partenaire
+                {t('hero.become_partner')}
               </Button>
             </div>
           </div>
@@ -134,14 +134,14 @@ export default function HeroCarousel() {
       {/* ===== Flèches ===== */}
       <button
         onClick={prev}
-        aria-label="Image précédente"
+        aria-label={t('hero.prev_image')}
         className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/20 text-white items-center justify-center transition-all"
       >
         <ChevronLeft size={22} />
       </button>
       <button
         onClick={next}
-        aria-label="Image suivante"
+        aria-label={t('hero.next_image')}
         className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/20 text-white items-center justify-center transition-all"
       >
         <ChevronRight size={22} />

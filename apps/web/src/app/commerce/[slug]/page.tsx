@@ -22,9 +22,11 @@ import { incrementViews } from '@/lib/stats-tracker';
 import { getFamilyNavForCategory, type CategoryNode } from '@/lib/categories';
 import CategorySubNav from '@/components/rubrique/CategorySubNav';
 import { getActiveOffers, getJobOffers, type Offer, type JobOffer } from '@/lib/services';
+import { useLang } from '@/lib/i18n/LanguageContext';
 import { displayHours } from '@/lib/hours';
 
 export default function CommercePage() {
+  const { t } = useLang();
   const params = useParams();
   const slug = params?.slug as string;
 
@@ -313,7 +315,7 @@ export default function CommercePage() {
             <div className="max-w-wrap mx-auto px-4 md:px-8 lg:px-12 xl:px-20 py-3 flex items-center gap-2">
               <Lock size={14} className="text-blue-600" />
               <p className="text-xs text-blue-800">
-                <b>Fiche en formule limitée.</b> {list} {missing.length === 1 ? "n'est" : 'ne sont'} pas
+                <b>{t('commerce.limited_plan')}</b> {list} {missing.length === 1 ? "n'est" : 'ne sont'} pas
                 encore disponible{missing.length === 1 ? '' : 's'} sur cette fiche.
               </p>
             </div>
@@ -329,7 +331,7 @@ export default function CommercePage() {
             {permissions.canPublishOffers && offers.length > 0 && (
               <div className="mb-6 space-y-3">
                 <h2 className="text-lg font-extrabold text-marine flex items-center gap-2">
-                  <span className="text-rouge-khmer">★</span> Offres du moment
+                  <span className="text-rouge-khmer">★</span> {t('commerce.offers_now')}
                 </h2>
                 {offers.map((o) => (
                   <div
@@ -343,7 +345,7 @@ export default function CommercePage() {
                       )}
                       {o.valid_to && (
                         <p className="text-xs text-gris-doux mt-1">
-                          Jusqu&apos;au {new Date(o.valid_to).toLocaleDateString('fr-FR')}
+                          {t('commerce.until')} {new Date(o.valid_to).toLocaleDateString('fr-FR')}
                         </p>
                       )}
                     </div>
@@ -383,7 +385,7 @@ export default function CommercePage() {
           <aside className="lg:sticky lg:top-[180px] self-start space-y-4">
             <div className="bg-white border border-gris-ligne rounded-lg p-5 shadow-cb-sm">
               <div className="text-base font-extrabold text-marine mb-4">
-                {isAssociation ? '💛 Nous soutenir' : 'Contact'}
+                {isAssociation ? t('commerce.support_us') : t('commerce.contact')}
               </div>
 
               {isAssociation ? (
@@ -406,7 +408,7 @@ export default function CommercePage() {
                       onClick={() => setShowContactModal(true)}
                       className="w-full bg-marine text-white font-bold py-3 rounded-full hover:bg-marine-dark transition-colors text-sm"
                     >
-                      Contacter
+                      {t('commerce.contact_btn')}
                     </button>
                   )}
                   {permissions.canReceiveReservations &&
@@ -415,7 +417,7 @@ export default function CommercePage() {
                         onClick={() => setShowReservation(true)}
                         className="w-full bg-ic-vert text-white font-bold py-3 rounded-full hover:opacity-90 transition-opacity text-sm"
                       >
-                        Réserver
+                        {t('commerce.reserve')}
                       </button>
                     )}
                   {commerce.city && (
@@ -427,7 +429,7 @@ export default function CommercePage() {
                       rel="noopener noreferrer"
                       className="block w-full border-[1.5px] border-gris-ligne text-marine font-bold py-3 rounded-full hover:border-marine transition-colors text-sm text-center"
                     >
-                      Voir sur la carte
+                      {t('commerce.view_map')}
                     </a>
                   )}
                 </div>
@@ -462,7 +464,7 @@ export default function CommercePage() {
             </div>
 
             <div className="text-[11px] text-gris-doux text-center">
-              Ces informations sont fournies par l&apos;établissement.
+              {t('commerce.info_provided')}
             </div>
           </aside>
         </div>

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import FeaturedCarousel from '@/components/rubrique/FeaturedCarousel';
 import EtablissementGrid from '@/components/rubrique/EtablissementGrid';
 import CategorySubNav from '@/components/rubrique/CategorySubNav';
+import RubriqueHero from '@/components/rubrique/RubriqueHero';
 import { getCategoryWithChildren } from '@/lib/categories';
 
 const SECTEURS: Record<
@@ -173,35 +174,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
 
         <div className="relative z-10 max-w-wrap mx-auto px-4 md:px-8 lg:px-12 xl:px-20 py-12 md:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8 lg:gap-12 items-center min-h-[420px]">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <span className="h-px w-8 bg-white/40" />
-                <span className="text-[11px] uppercase tracking-[0.3em] text-white/75 font-bold">
-                  {label}
-                </span>
-              </div>
-
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold leading-[1.08] mb-4">
-                Les meilleurs
-                <br />
-                <span className="text-ic-or">
-                  {label.toLowerCase()}.
-                </span>
-              </h1>
-
-              <p className="text-sm text-white/85 leading-relaxed mb-6 max-w-sm">
-                {intro}
-              </p>
-
-              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/75">
-                <span className="flex items-center gap-1.5">
-                  <span className="text-ic-vert">✓</span> Vérifiées
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="text-ic-vert">✓</span> Mises à jour
-                </span>
-              </div>
-            </div>
+            <RubriqueHero label={label} intro={intro} />
 
             <div className="min-w-0">
               <FeaturedCarousel type={type} childSlugs={effectiveChildSlugs} />

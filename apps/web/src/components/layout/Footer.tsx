@@ -1,46 +1,51 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
+// Chaque lien porte une clé de traduction (tKey) + son href.
 const COLUMNS = [
   {
-    title: 'Découvrir',
+    titleKey: 'footer.col_discover',
     links: [
-      { label: 'Le Cambodge', href: '/decouvrir' },
-      { label: 'Régions', href: '/regions' },
-      { label: 'Expériences', href: '/experiences' },
-      { label: 'Savoir-faire', href: '/decouvrir#savoir-faire' },
+      { tKey: 'footer.discover_cambodia', href: '/decouvrir' },
+      { tKey: 'footer.regions', href: '/regions' },
+      { tKey: 'footer.experiences', href: '/experiences' },
+      { tKey: 'footer.knowhow', href: '/decouvrir#savoir-faire' },
     ],
   },
   {
-    title: 'Annuaire',
+    titleKey: 'footer.col_directory',
     links: [
-      { label: 'Hôtels', href: '/rubrique/hotel' },
-      { label: 'Restaurants', href: '/rubrique/restaurant' },
-      { label: 'Associations', href: '/rubrique/association' },
-      { label: "Tout l'annuaire", href: '/annuaire' },
+      { tKey: 'nav.hotels', href: '/rubrique/hotel' },
+      { tKey: 'nav.restaurants', href: '/rubrique/restaurant' },
+      { tKey: 'nav.associations', href: '/rubrique/association' },
+      { tKey: 'footer.all_directory', href: '/annuaire' },
     ],
   },
   {
-    title: 'Partenaires',
+    titleKey: 'footer.col_partners',
     links: [
-      { label: 'Devenir partenaire', href: '/devenir-partenaire' },
-      { label: 'Espace partenaire', href: '/connexion' },
-      { label: 'Nos formules', href: '/devenir-partenaire#formules' },
-      { label: 'Contact', href: '/contact' },
+      { tKey: 'footer.become_partner', href: '/devenir-partenaire' },
+      { tKey: 'footer.partner_space', href: '/connexion' },
+      { tKey: 'footer.our_plans', href: '/devenir-partenaire#formules' },
+      { tKey: 'footer.contact', href: '/contact' },
     ],
   },
   {
-    title: 'Légal',
+    titleKey: 'footer.col_legal',
     links: [
-      { label: 'CGU', href: '/legal/cgu' },
-      { label: 'Confidentialité', href: '/legal/confidentialite' },
-      { label: 'Cookies', href: '/legal/cookies' },
-      { label: 'Mentions légales', href: '/legal/mentions' },
+      { tKey: 'footer.terms', href: '/legal/cgu' },
+      { tKey: 'footer.privacy', href: '/legal/confidentialite' },
+      { tKey: 'footer.cookies', href: '/legal/cookies' },
+      { tKey: 'footer.legal_notice', href: '/legal/mentions' },
     ],
   },
 ];
 
 export default function Footer() {
+  const { t } = useLang();
   return (
     <footer className="bg-ink text-white/70 mt-20">
       <div className="max-w-wrap mx-auto px-4 md:px-8 lg:px-12 xl:px-20 py-14">
@@ -55,16 +60,15 @@ export default function Footer() {
               className="h-12 w-auto object-contain mb-5 brightness-0 invert"
             />
             <p className="text-sm leading-relaxed text-white/60 max-w-xs">
-              Tout le Cambodge dans votre poche. Annuaire, culture, vie locale,
-              artisans et savoir-faire.
+              {t('footer.tagline')}
             </p>
           </div>
 
           {/* Colonnes */}
           {COLUMNS.map((col) => (
-            <div key={col.title}>
+            <div key={col.titleKey}>
               <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
-                {col.title}
+                {t(col.titleKey)}
               </h4>
               <ul className="space-y-2.5">
                 {col.links.map((link) => (
@@ -73,7 +77,7 @@ export default function Footer() {
                       href={link.href}
                       className="text-sm hover:text-white transition-colors"
                     >
-                      {link.label}
+                      {t(link.tKey)}
                     </Link>
                   </li>
                 ))}
@@ -85,33 +89,21 @@ export default function Footer() {
         {/* Bas de footer */}
         <div className="mt-14 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-white/40">
-            © {new Date().getFullYear()} myCAMBO. Tous droits réservés.
+            © {new Date().getFullYear()} myCAMBO. {t('footer.rights')}
           </p>
           <div className="flex items-center gap-5 text-white/50">
-            <a
-              href="#"
-              aria-label="Facebook"
-              className="hover:text-white transition-colors"
-            >
+            <a href="#" aria-label="Facebook" className="hover:text-white transition-colors">
               <i className="fab fa-facebook text-lg" />
             </a>
-            <a
-              href="#"
-              aria-label="Instagram"
-              className="hover:text-white transition-colors"
-            >
+            <a href="#" aria-label="Instagram" className="hover:text-white transition-colors">
               <i className="fab fa-instagram text-lg" />
             </a>
-            <a
-              href="#"
-              aria-label="TikTok"
-              className="hover:text-white transition-colors"
-            >
+            <a href="#" aria-label="TikTok" className="hover:text-white transition-colors">
               <i className="fab fa-tiktok text-lg" />
             </a>
           </div>
           <p className="text-xs text-white/40">
-            Fait avec ❤️ entre le Cambodge et le monde
+            {t('footer.made_with')}
           </p>
         </div>
       </div>

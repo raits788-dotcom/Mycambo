@@ -6,8 +6,10 @@ import Image from 'next/image';
 import { Star, ArrowRight, Loader2 } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 import { LevelBadge, SubLabels } from '@/components/ui/LevelBadge';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 export default function CoupDeCoeurCarousel() {
+  const { t } = useLang();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -95,17 +97,17 @@ export default function CoupDeCoeurCarousel() {
         <div className="flex items-end justify-between mb-6 flex-wrap gap-3">
           <div>
             <div className="text-xs uppercase tracking-widest text-ic-or font-bold mb-1">
-              Nos sélections
+              {t('home.selections')}
             </div>
             <h2 className="text-2xl md:text-3xl font-extrabold text-marine">
-              Coups de cœur MyCambo
+              {t('home.favorites')}
             </h2>
           </div>
           <Link
             href="/annuaire"
             className="text-sm font-bold text-marine hover:underline inline-flex items-center gap-1"
           >
-            Voir tout <ArrowRight size={14} />
+            {t('home.see_all')} <ArrowRight size={14} />
           </Link>
         </div>
 

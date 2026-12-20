@@ -1,66 +1,21 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Découvrir le Cambodge',
-  description:
-    'Régions, culture, activités, transports, shopping, gastronomie et infos pratiques pour découvrir le Cambodge.',
-};
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const SECTIONS = [
-  {
-    label: 'Régions',
-    href: '/decouvrir/regions',
-    icon: '📍',
-    desc: 'Siem Reap, Phnom Penh, Kampot, Kep, Ratanakiri…',
-    color: 'bg-ic-bleu',
-  },
-  {
-    label: 'Culture',
-    href: '/decouvrir/culture',
-    icon: '🎭',
-    desc: 'Histoire khmère, religion, fêtes, arts.',
-    color: 'bg-ic-violet',
-  },
-  {
-    label: 'Activités',
-    href: '/decouvrir/activites',
-    icon: '🎯',
-    desc: 'Temples, trek, plage, croisière, cuisine.',
-    color: 'bg-ic-orange',
-  },
-  {
-    label: 'Transports',
-    href: '/decouvrir/transports',
-    icon: '🚌',
-    desc: 'Avion, bus, train, tuk-tuk, bateau.',
-    color: 'bg-ic-cyan',
-  },
-  {
-    label: 'Shopping',
-    href: '/decouvrir/shopping',
-    icon: '🛍️',
-    desc: 'Soie, sculpture, poivre, artisanat.',
-    color: 'bg-ic-rose',
-  },
-  {
-    label: 'Gastronomie',
-    href: '/decouvrir/gastronomie',
-    icon: '🍜',
-    desc: 'Amok, Lok Lak, Kuy Teav et saveurs.',
-    color: 'bg-ic-vert',
-  },
-  {
-    label: 'Pratique',
-    href: '/decouvrir/pratique',
-    icon: '📋',
-    desc: 'Saisons, visa, monnaie, santé, sécurité.',
-    color: 'bg-ic-or',
-  },
+  { labelKey: 'dsubnav.regions', href: '/decouvrir/regions', icon: '📍', descKey: 'disc.d_regions', color: 'bg-ic-bleu' },
+  { labelKey: 'dsubnav.culture', href: '/decouvrir/culture', icon: '🎭', descKey: 'disc.d_culture', color: 'bg-ic-violet' },
+  { labelKey: 'dsubnav.activities', href: '/decouvrir/activites', icon: '🎯', descKey: 'disc.d_activities', color: 'bg-ic-orange' },
+  { labelKey: 'dsubnav.transports', href: '/decouvrir/transports', icon: '🚌', descKey: 'disc.d_transports', color: 'bg-ic-cyan' },
+  { labelKey: 'dsubnav.shopping', href: '/decouvrir/shopping', icon: '🛍️', descKey: 'disc.d_shopping', color: 'bg-ic-rose' },
+  { labelKey: 'dsubnav.gastronomy', href: '/decouvrir/gastronomie', icon: '🍜', descKey: 'disc.d_gastronomy', color: 'bg-ic-vert' },
+  { labelKey: 'dsubnav.practical', href: '/decouvrir/pratique', icon: '📋', descKey: 'disc.d_practical', color: 'bg-ic-or' },
 ];
 
 export default function DecouvrirPage() {
+  const { t } = useLang();
   return (
     <section className="relative text-white overflow-hidden min-h-[calc(100vh-260px)]">
       {/* ===== Image de fond ===== */}
@@ -84,30 +39,29 @@ export default function DecouvrirPage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Découvrir
+                {t('nav.discover')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              Le Cambodge
+              {t('disc.title_1')}
               <br />
-              <span className="text-ic-or">se dévoile.</span>
+              <span className="text-ic-or">{t('disc.title_2')}</span>
             </h1>
 
             <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Régions, culture, activités, gastronomie — tout ce qu&apos;il faut
-              pour comprendre et vivre le pays.
+              {t('disc.pitch')}
             </p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> 7 rubriques complètes
+                <span className="text-ic-vert">✓</span> {t('disc.badge_sections')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Contenu local
+                <span className="text-ic-vert">✓</span> {t('disc.badge_local')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Mise à jour régulière
+                <span className="text-ic-vert">✓</span> {t('disc.badge_updated')}
               </span>
             </div>
           </div>
@@ -115,7 +69,7 @@ export default function DecouvrirPage() {
           {/* ===== Colonne droite : Grille des 7 sections ===== */}
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Explorer par thématique
+              {t('disc.explore_theme')}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -133,10 +87,10 @@ export default function DecouvrirPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-extrabold text-white text-sm mb-0.5">
-                        {section.label}
+                        {t(section.labelKey)}
                       </h3>
                       <p className="text-[11px] text-white/60 leading-relaxed line-clamp-2">
-                        {section.desc}
+                        {t(section.descKey)}
                       </p>
                     </div>
                   </div>
@@ -154,10 +108,10 @@ export default function DecouvrirPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-extrabold text-white text-sm mb-0.5">
-                      Tout voir
+                      {t('disc.see_all')}
                     </h3>
                     <p className="text-[11px] text-white/70 leading-relaxed">
-                      Vue d&apos;ensemble du pays
+                      {t('disc.overview')}
                     </p>
                   </div>
                 </div>

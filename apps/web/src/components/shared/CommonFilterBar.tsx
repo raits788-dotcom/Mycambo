@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 export interface CommonFilterValue {
   q: string;
@@ -44,9 +45,11 @@ export default function CommonFilterBar({
   value, onChange, resultCount,
   cities, levels, labels,
   subcategories = [], amenities = [], showPrice = false,
-  searchPlaceholder = 'Rechercher un établissement, une ville, un service…',
+  searchPlaceholder,
 }: Props) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
+  const placeholder = searchPlaceholder ?? t('filter.search_placeholder');
 
   const set = (patch: Partial<CommonFilterValue>) => onChange({ ...value, ...patch });
   const toggle = (arr: string[], v: string) =>
@@ -66,13 +69,13 @@ export default function CommonFilterBar({
           <input
             value={value.q}
             onChange={(e) => set({ q: e.target.value })}
-            placeholder={searchPlaceholder}
+            placeholder={placeholder}
             className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gris-ligne bg-gris-fond focus:border-marine focus:outline-none"
           />
         </div>
         <select value={value.city} onChange={(e) => set({ city: e.target.value })}
           className="px-3 py-2.5 text-xs font-bold rounded-lg border border-gris-ligne bg-white text-gris-texte focus:border-marine focus:outline-none">
-          <option value="">Toutes les villes</option>
+          <option value="">{t('filter.all_cities')}</option>
           {cities.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <select value={value.level} onChange={(e) => set({ level: e.target.value })}
@@ -80,7 +83,7 @@ export default function CommonFilterBar({
           {levels.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
         </select>
         <span className="ml-auto text-xs text-gris-doux font-bold whitespace-nowrap">
-          {resultCount} résultat{resultCount > 1 ? 's' : ''}
+          {resultCount} {resultCount > 1 ? t('filter.results_many') : t('filter.results_one')}
         </span>
       </div>
 
@@ -102,13 +105,13 @@ export default function CommonFilterBar({
         {hasAdvanced && (
           <button onClick={() => setOpen((v) => !v)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-marine hover:underline">
-            <SlidersHorizontal size={13} /> {open ? 'Moins de filtres' : 'Plus de filtres'}
+            <SlidersHorizontal size={13} /> {open ? t('filter.less') : t('filter.more')}
           </button>
         )}
         {active ? (
           <button onClick={() => onChange({ q: value.q, city: '', level: '', labels: [], subcategory: '', amenities: [], priceRange: '' })}
             className="ml-auto flex items-center gap-1 text-xs text-red-500 hover:underline font-bold">
-            <X size={11} /> Réinitialiser
+            <X size={11} /> {t('filter.reset')}
           </button>
         ) : null}
       </div>
@@ -117,8 +120,8 @@ export default function CommonFilterBar({
       {open && hasAdvanced && (
         <div className="mt-3 pt-3 border-t border-dashed border-gris-ligne space-y-3">
           {subcategories.length > 0 && (
-            <Group title="Sous-catégorie">
-              <Pill on={value.subcategory === ''} onClick={() => set({ subcategory: '' })}>Toutes</Pill>
+            <Group title={t('filter.subcategory')}>
+              <Pill on={value.subcategory === ''} onClick={() => set({ subcategory: '' })}>{t('filter.all')}</Pill>
               {subcategories.map((s) => (
                 <Pill key={s.id} on={value.subcategory === s.id} onClick={() => set({ subcategory: s.id })}>
                   {s.icon} {s.label}{s.count !== undefined && <span className="opacity-60 ml-1">({s.count})</span>}
@@ -127,7 +130,7 @@ export default function CommonFilterBar({
             </Group>
           )}
           {amenities.length > 0 && (
-            <Group title="Services">
+            <Group title={t('filter.services')}>
               {amenities.map((a) => (
                 <Pill key={a.id} on={value.amenities.includes(a.id)} onClick={() => set({ amenities: toggle(value.amenities, a.id) })}>
                   {a.label}
@@ -136,7 +139,7 @@ export default function CommonFilterBar({
             </Group>
           )}
           {showPrice && (
-            <Group title="Gamme de prix">
+            <Group title={t('filter.price_range')}>
               {PRICES.map((p) => (
                 <Pill key={p} on={value.priceRange === p} onClick={() => set({ priceRange: value.priceRange === p ? '' : p })}>
                   {p}

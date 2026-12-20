@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import { Search } from 'lucide-react';
 import { getCities, type City } from '@/lib/cities';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
-// Niveaux de vérification (filtre générique).
+// Niveaux de vérification (filtre générique). tKey = clé de traduction.
 const LEVELS = [
-  { slug: 'all', label: 'Tous niveaux' },
-  { slug: 'inscrit', label: 'Inscrit' },
-  { slug: 'verifie', label: 'Vérifié' },
-  { slug: 'premium', label: 'Premium' },
+  { slug: 'all', tKey: 'grid.all_levels' },
+  { slug: 'inscrit', tKey: 'annuaire.level_registered' },
+  { slug: 'verifie', tKey: 'annuaire.level_verified' },
+  { slug: 'premium', tKey: 'annuaire.level_premium' },
 ];
 
 type Estab = {
@@ -31,13 +32,14 @@ type Estab = {
 };
 
 const FAMILIES = [
-  { slug: 'hotel', label: 'Hôtels', icon: '🏨' },
-  { slug: 'restaurant', label: 'Restaurants', icon: '🍜' },
-  { slug: 'association', label: 'Associations', icon: '🤝' },
-  { slug: 'autres-commerces', label: 'Autres commerces', icon: '🏬' },
+  { slug: 'hotel', label: 'Hôtels', tKey: 'nav.hotels', icon: '🏨' },
+  { slug: 'restaurant', label: 'Restaurants', tKey: 'nav.restaurants', icon: '🍜' },
+  { slug: 'association', label: 'Associations', tKey: 'nav.associations', icon: '🤝' },
+  { slug: 'autres-commerces', label: 'Autres commerces', tKey: 'nav.commerces', icon: '🏬' },
 ];
 
 export default function AnnuaireExplorer() {
+  const { t } = useLang();
   const [items, setItems] = useState<Estab[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -145,7 +147,7 @@ export default function AnnuaireExplorer() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Rechercher un établissement, une ville, un service…"
+            placeholder={t('filter.search_placeholder')}
             className="flex-1 bg-transparent text-sm text-ink outline-none"
           />
         </div>
@@ -155,7 +157,7 @@ export default function AnnuaireExplorer() {
             className={'text-xs font-bold px-3.5 py-2 rounded-full border transition-colors ' +
               (family === 'all' ? 'bg-marine text-white border-marine' : 'bg-white text-gris-texte border-gris-ligne hover:border-marine')}
           >
-            Tout
+            {t('filter.all')}
           </button>
           {FAMILIES.map((f) => (
             <button
@@ -164,7 +166,7 @@ export default function AnnuaireExplorer() {
               className={'text-xs font-bold px-3.5 py-2 rounded-full border transition-colors flex items-center gap-1.5 ' +
                 (family === f.slug ? 'bg-marine text-white border-marine' : 'bg-white text-gris-texte border-gris-ligne hover:border-marine')}
             >
-              <span>{f.icon}</span>{f.label}
+              <span>{f.icon}</span>{t(f.tKey)}
             </button>
           ))}
           <select
@@ -172,7 +174,7 @@ export default function AnnuaireExplorer() {
             onChange={(e) => setCity(e.target.value)}
             className="text-xs font-bold px-3 py-2 rounded-full border border-gris-ligne bg-white text-gris-texte"
           >
-            <option value="all">Toutes les villes</option>
+            <option value="all">{t('filter.all_cities')}</option>
             {cityList.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
           </select>
           <select
@@ -180,18 +182,18 @@ export default function AnnuaireExplorer() {
             onChange={(e) => setLevel(e.target.value)}
             className="text-xs font-bold px-3 py-2 rounded-full border border-gris-ligne bg-white text-gris-texte"
           >
-            {LEVELS.map((l) => <option key={l.slug} value={l.slug}>{l.label}</option>)}
+            {LEVELS.map((l) => <option key={l.slug} value={l.slug}>{t(l.tKey)}</option>)}
           </select>
           <span className="ml-auto text-xs text-gris-doux font-bold">
-            {loading ? '…' : `${filtered.length} résultat${filtered.length > 1 ? 's' : ''}`}
+            {loading ? '…' : `${filtered.length} ${filtered.length > 1 ? t('filter.results_many') : t('filter.results_one')}`}
           </span>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-gris-texte text-sm">Chargement de l&apos;annuaire…</div>
+        <div className="text-center py-16 text-gris-texte text-sm">{t('common.loading')}</div>
       ) : groups.length === 0 ? (
-        <div className="text-center py-16 text-gris-texte text-sm">Aucun établissement ne correspond à votre recherche.</div>
+        <div className="text-center py-16 text-gris-texte text-sm">{t('annuaire.none_match')}</div>
       ) : (
         groups.map((g) => (
           <section key={g.slug} className="mb-8">
