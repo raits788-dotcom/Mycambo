@@ -1,19 +1,23 @@
+'use client';
+
 import HeroCarousel from '@/components/home/HeroCarousel';
 import CoupDeCoeurCarousel from '@/components/home/CoupDeCoeurCarousel';
 import Link from 'next/link';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const CATEGORIES = [
-  { id: 'hotel',       label: 'Hôtels',         emoji: '🏨', href: '/rubrique/hotel',       active: true },
-  { id: 'restaurant',  label: 'Restaurants',    emoji: '🍜', href: '/rubrique/restaurant',  active: true },
-  { id: 'association', label: 'Associations',   emoji: '❤️', href: '/rubrique/association', active: true },
-  { id: 'activite',    label: 'Activités',      emoji: '🛶', href: '/rubrique/activite',    active: false },
-  { id: 'shopping',    label: 'Shopping',       emoji: '🧵', href: '/rubrique/shopping',    active: false },
-  { id: 'transport',   label: 'Transports',     emoji: '🛺', href: '/rubrique/transport',   active: false },
-  { id: 'vente',       label: 'Annonces',       emoji: '📢', href: '/vente',                active: true },
-  { id: 'emploi',      label: 'Emploi',         emoji: '💼', href: '/emploi',               active: true },
+  { id: 'hotel',       tKey: 'nav.hotels',       emoji: '🏨', href: '/rubrique/hotel',       active: true },
+  { id: 'restaurant',  tKey: 'nav.restaurants',  emoji: '🍜', href: '/rubrique/restaurant',  active: true },
+  { id: 'association', tKey: 'nav.associations', emoji: '❤️', href: '/rubrique/association', active: true },
+  { id: 'activite',    tKey: 'dsubnav.activities', emoji: '🛶', href: '/rubrique/activite',  active: false },
+  { id: 'shopping',    tKey: 'dsubnav.shopping', emoji: '🧵', href: '/rubrique/shopping',    active: false },
+  { id: 'transport',   tKey: 'dsubnav.transports', emoji: '🛺', href: '/rubrique/transport', active: false },
+  { id: 'vente',       tKey: 'nav.classifieds',  emoji: '📢', href: '/vente',                active: true },
+  { id: 'emploi',      tKey: 'subnav.jobs',      emoji: '💼', href: '/emploi',               active: true },
 ];
 
 export default function HomePage() {
+  const { t } = useLang();
   return (
     <>
       {/* ===== 1. HERO CARROUSEL ===== */}
@@ -24,10 +28,10 @@ export default function HomePage() {
         <div className="max-w-wrap mx-auto px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {[
-              { n: '280+', l: 'Adresses vérifiées' },
-              { n: '25', l: 'Provinces couvertes' },
-              { n: '15', l: 'Expériences uniques' },
-              { n: '100%', l: 'Local & authentique' },
+              { n: '280+', l: t('home.stat_addresses') },
+              { n: '25', l: t('home.stat_provinces') },
+              { n: '15', l: t('home.stat_experiences') },
+              { n: '100%', l: t('home.stat_authentic') },
             ].map((s, i) => (
               <div key={i}>
                 <div className="text-2xl md:text-3xl font-extrabold">{s.n}</div>
@@ -43,11 +47,11 @@ export default function HomePage() {
         <div className="flex items-center gap-3 mb-8">
           <span className="h-px w-8 bg-marine" />
           <span className="text-xs uppercase tracking-[0.25em] text-marine font-bold">
-            Explorer
+            {t('home.explore')}
           </span>
         </div>
         <h2 className="text-2xl md:text-3xl font-extrabold text-marine tracking-tight mb-8">
-          Parcourir le Cambodge
+          {t('home.browse_cambodia')}
         </h2>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -58,11 +62,11 @@ export default function HomePage() {
                   {cat.emoji}
                 </div>
                 <div className="font-extrabold text-marine text-sm md:text-base">
-                  {cat.label}
+                  {t(cat.tKey)}
                 </div>
                 {!cat.active && (
                   <div className="text-[10px] text-gris-doux mt-1 uppercase tracking-wider">
-                    Bientôt
+                    {t('home.soon')}
                   </div>
                 )}
               </>
@@ -98,23 +102,22 @@ export default function HomePage() {
         <div className="relative rounded-xl overflow-hidden bg-marine text-white p-8 md:p-12">
           <div className="max-w-2xl">
             <div className="text-xs uppercase tracking-[0.3em] text-white/70 font-bold mb-4">
-              Vous êtes un commerce ?
+              {t('home.partner_kicker')}
             </div>
             <h2 className="text-2xl md:text-4xl font-extrabold mb-4 leading-tight">
-              Faites découvrir votre savoir-faire sur myCAMBO
+              {t('home.partner_title')}
             </h2>
             <p className="text-white/80 leading-relaxed mb-6">
-              Hôtel, restaurant, atelier, boutique, association — rejoignez la
-              plateforme et rencontrez des milliers de voyageurs et d&apos;habitants.
+              {t('home.partner_desc')}
             </p>
             <Link
               href="/devenir-partenaire"
               className="inline-flex items-center gap-2 bg-white text-marine font-bold px-6 py-3 rounded-full hover:bg-ic-or hover:text-marine-dark transition-colors"
             >
-              Devenir partenaire →
+              {t('home.partner_cta')} →
             </Link>
             <p className="text-xs text-white/50 mt-4">
-              Sans engagement · Validation sous 48 h
+              {t('home.partner_note')}
             </p>
           </div>
         </div>

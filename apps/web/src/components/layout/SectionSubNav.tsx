@@ -4,9 +4,11 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 export type SubNavLink = {
   label: string;
+  labelKey?: string; // clé de traduction optionnelle (sinon label brut)
   href?: string;   // lien direct (ex. /rubrique/hotel)
   cat?: string;    // ou filtre ?cat= sur la page courante
   icon?: string;
@@ -47,6 +49,9 @@ function SectionSubNavInner({ basePath, links, allLabel = 'Tout' }: Props) {
 function SubNavShell({
   basePath, links, allLabel = 'Tout', activeCat, pathname,
 }: Props & { activeCat: string; pathname: string }) {
+  const { t } = useLang();
+  // "Tout" par défaut → traduit ; un libellé fourni par l'appelant est gardé.
+  const allText = allLabel === 'Tout' ? t('section.all') : allLabel;
   return (
     <div
       className="sticky z-30 bg-gris-fond border-b border-gris-ligne"
@@ -64,7 +69,7 @@ function SubNavShell({
                   : 'text-gris-texte border-transparent hover:text-marine hover:border-marine/30'
               )}
             >
-              {allLabel}
+              {allText}
             </Link>
           )}
 
@@ -85,7 +90,7 @@ function SubNavShell({
                 )}
               >
                 {l.icon && <span>{l.icon}</span>}
-                {l.label}
+                {l.labelKey ? t(l.labelKey) : l.label}
               </Link>
             );
           })}

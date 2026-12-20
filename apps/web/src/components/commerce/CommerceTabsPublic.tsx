@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import ReviewsSection from '@/components/avis/ReviewsSection';
 import ProjectsSection from '@/components/association/ProjectsSection';
 import SupportSection from '@/components/association/SupportSection';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 // Message affiché quand un onglet existe mais n'a pas encore de contenu.
 // L'onglet reste visible pour que le visiteur sache qu'il existe ; une info
@@ -94,6 +95,7 @@ export default function CommerceTabsPublic({
   canReceiveApplications = false,
   onApply,
 }: Props) {
+  const { t } = useLang();
   const [internalTab, setInternalTab] = useState<TabId>('info');
   // Si le parent pilote l'onglet, on l'utilise ; sinon état interne.
   const tab = activeTab ?? internalTab;
@@ -119,33 +121,33 @@ export default function CommerceTabsPublic({
   // d'attente). Il n'est masqué que s'il n'a aucun sens pour la catégorie
   // (ex. "Nous soutenir" / "Nos projets" hors association).
   const tabs: { id: TabId; label: string; icon: any; locked?: boolean; reason?: string }[] = [
-    { id: 'info', label: 'À propos', icon: Info },
+    { id: 'info', label: t('ctab.about'), icon: Info },
     {
       id: 'photos',
-      label: `Photos${commerce.gallery && commerce.gallery.length > 0 ? ` (${commerce.gallery.length})` : ''}`,
+      label: `${t('ctab.photos')}${commerce.gallery && commerce.gallery.length > 0 ? ` (${commerce.gallery.length})` : ''}`,
       icon: ImageIcon,
       locked: !perms.canShowPhotos,
-      reason: 'Photos non disponibles pour cet établissement',
+      reason: t('ctab.photos_unavailable'),
     },
     // Commerces : onglet "Services".
     ...(!isAssociation
-      ? [{ id: 'services' as TabId, label: 'Services', icon: Gift }]
+      ? [{ id: 'services' as TabId, label: t('ctab.services'), icon: Gift }]
       : []),
     // --- Onglets propres aux associations : toujours présents (même vides) ---
     ...(isAssociation
       ? [
-          { id: 'support' as TabId, label: 'Nous soutenir', icon: HandHeart },
-          { id: 'projects' as TabId, label: 'Nos projets', icon: Target },
-          { id: 'history' as TabId, label: 'Notre histoire', icon: Clock },
-          { id: 'team' as TabId, label: 'Notre équipe', icon: Users },
-          { id: 'impact' as TabId, label: 'Notre impact', icon: BarChart3 },
+          { id: 'support' as TabId, label: t('ctab.support'), icon: HandHeart },
+          { id: 'projects' as TabId, label: t('ctab.projects'), icon: Target },
+          { id: 'history' as TabId, label: t('ctab.history'), icon: Clock },
+          { id: 'team' as TabId, label: t('ctab.team'), icon: Users },
+          { id: 'impact' as TabId, label: t('ctab.impact'), icon: BarChart3 },
         ]
       : []),
     // Emploi : commun, visible si la formule autorise les candidatures.
     ...(showJobsTab
-      ? [{ id: 'jobs' as TabId, label: 'Emploi', icon: Briefcase }]
+      ? [{ id: 'jobs' as TabId, label: t('ctab.jobs'), icon: Briefcase }]
       : []),
-    { id: 'reviews', label: 'Avis', icon: Star },
+    { id: 'reviews', label: t('ctab.reviews'), icon: Star },
   ];
 
   return (
@@ -155,9 +157,9 @@ export default function CommerceTabsPublic({
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-start gap-3">
           <Lock size={18} className="text-blue-600 flex-shrink-0 mt-0.5" />
           <div className="text-xs text-blue-800 leading-relaxed">
-            <b>Cet établissement est en formule Découverte.</b>
+            <b>{t('ctab.discovery_plan')}</b>
             <br />
-            Les photos, description détaillée, horaires et statistiques ne sont pas disponibles.
+            {t('ctab.section_soon')}
           </div>
         </div>
       )}
@@ -311,8 +313,8 @@ export default function CommerceTabsPublic({
             ) : (
               <EmptyState
                 icon={<Gift size={34} />}
-                title="Aucun service n'est encore renseigné."
-                sub="Cette section sera complétée prochainement."
+                title={t('ctab.no_services')}
+                sub={t('ctab.section_soon')}
               />
             )}
           </>
@@ -338,8 +340,8 @@ export default function CommerceTabsPublic({
           ) : (
             <EmptyState
               icon={<HandHeart size={34} />}
-              title="Aucune façon de soutenir n'est encore proposée."
-              sub="Cette section sera complétée prochainement."
+              title={t('ctab.no_support')}
+              sub={t('ctab.section_soon')}
             />
           )
         )}
@@ -349,8 +351,8 @@ export default function CommerceTabsPublic({
           !commerce.history || commerce.history.length === 0 ? (
             <EmptyState
               icon={<Clock size={34} />}
-              title="L'association n'a pas encore partagé son histoire."
-              sub="Cette section sera complétée prochainement."
+              title={t('ctab.no_history')}
+              sub={t('ctab.section_soon')}
             />
           ) : (
           <div className="relative">
@@ -377,8 +379,8 @@ export default function CommerceTabsPublic({
           !commerce.public_team || commerce.public_team.length === 0 ? (
             <EmptyState
               icon={<Users size={34} />}
-              title="L'équipe n'est pas encore présentée."
-              sub="Cette section sera complétée prochainement."
+              title={t('ctab.no_team')}
+              sub={t('ctab.section_soon')}
             />
           ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
@@ -425,8 +427,8 @@ export default function CommerceTabsPublic({
             ) : (
               <EmptyState
                 icon={<BarChart3 size={34} />}
-                title="Aucun chiffre d'impact n'est encore renseigné."
-                sub="Cette section sera complétée prochainement."
+                title={t('ctab.no_impact')}
+                sub={t('ctab.section_soon')}
               />
             )}
           </>
@@ -437,8 +439,8 @@ export default function CommerceTabsPublic({
           jobs.length === 0 ? (
             <EmptyState
               icon={<Briefcase size={34} />}
-              title="Aucune offre d'emploi pour le moment."
-              sub="Revenez bientôt, de nouvelles offres peuvent être publiées."
+              title={t('ctab.no_jobs')}
+              sub={t('ctab.jobs_soon')}
             />
           ) : (
             <div className="space-y-3">

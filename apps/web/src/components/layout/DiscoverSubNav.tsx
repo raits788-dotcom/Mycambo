@@ -4,9 +4,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { DISCOVER_SUBNAV } from '@/lib/nav-config';
+import { useLang } from '@/lib/i18n/LanguageContext';
+
+// href → clé de traduction.
+const KEYS: Record<string, string> = {
+  '/decouvrir': 'dsubnav.overview',
+  '/decouvrir/regions': 'dsubnav.regions',
+  '/decouvrir/culture': 'dsubnav.culture',
+  '/decouvrir/activites': 'dsubnav.activities',
+  '/decouvrir/transports': 'dsubnav.transports',
+  '/decouvrir/shopping': 'dsubnav.shopping',
+  '/decouvrir/gastronomie': 'dsubnav.gastronomy',
+  '/decouvrir/pratique': 'dsubnav.practical',
+};
 
 export default function DiscoverSubNav() {
   const pathname = usePathname();
+  const { t } = useLang();
 
   return (
     <div
@@ -28,7 +42,7 @@ export default function DiscoverSubNav() {
                     : 'text-gris-texte border-transparent hover:text-marine hover:border-marine/30'
                 )}
               >
-                {item.label}
+                {KEYS[item.href] ? t(KEYS[item.href]) : item.label}
               </Link>
             );
           })}

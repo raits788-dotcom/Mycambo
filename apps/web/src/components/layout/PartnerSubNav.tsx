@@ -3,16 +3,18 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const SUB_NAV = [
-  { label: 'Devenir partenaire', href: '/partenaire' },
-  { label: 'Formules', href: '/partenaire/formules' },
-  { label: 'FAQ', href: '/partenaire/faq' },
-  { label: 'Témoignages', href: '/partenaire/temoignages' },
+  { tKey: 'psubnav.become', href: '/partenaire' },
+  { tKey: 'psubnav.plans', href: '/partenaire/formules' },
+  { tKey: 'psubnav.faq', href: '/partenaire/faq' },
+  { tKey: 'psubnav.testimonials', href: '/partenaire/temoignages' },
 ];
 
 export default function PartnerSubNav() {
   const pathname = usePathname();
+  const { t } = useLang();
 
   return (
     <div
@@ -34,7 +36,7 @@ export default function PartnerSubNav() {
                     : 'text-gris-texte border-transparent hover:text-marine hover:border-marine/30'
                 )}
               >
-                {item.label}
+                {t(item.tKey)}
               </Link>
             );
           })}
@@ -45,7 +47,7 @@ export default function PartnerSubNav() {
               href="/partenaire/demande"
               className="inline-flex items-center gap-2 bg-marine text-white text-sm font-bold px-5 py-2 rounded-full hover:bg-marine-dark transition-colors whitespace-nowrap"
             >
-              Déposer ma demande
+              {t('psubnav.submit_request')}
               <span aria-hidden>→</span>
             </Link>
           </div>
