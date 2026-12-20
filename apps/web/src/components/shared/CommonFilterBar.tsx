@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateLabel } from '@/lib/i18n/categoryNames';
 
 export interface CommonFilterValue {
   q: string;
@@ -47,7 +48,7 @@ export default function CommonFilterBar({
   subcategories = [], amenities = [], showPrice = false,
   searchPlaceholder,
 }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
   const placeholder = searchPlaceholder ?? t('filter.search_placeholder');
 
@@ -98,7 +99,7 @@ export default function CommonFilterBar({
               className={'inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ' +
                 (on ? 'text-white border-transparent' : 'bg-white text-gris-texte border-dashed border-gris-ligne hover:border-marine')}
               style={on ? { backgroundColor: l.color || '#D9A441', color: '#1a1a1a' } : {}}>
-              {l.icon} {l.label}
+              {l.icon} {translateLabel(l.label, lang)}
             </button>
           );
         })}

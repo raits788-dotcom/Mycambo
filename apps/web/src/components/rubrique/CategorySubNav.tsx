@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 
 export type SubCat = {
   slug: string;
@@ -27,6 +29,7 @@ interface Props {
  */
 export default function CategorySubNav({ parentSlug, children, activeSlug }: Props) {
   const searchParams = useSearchParams();
+  const { t, lang } = useLang();
   // Sur une fiche, activeSlug impose la sous-catégorie active ; sinon ?cat=.
   const active = activeSlug ?? (searchParams.get('cat') || '');
 
@@ -49,7 +52,7 @@ export default function CategorySubNav({ parentSlug, children, activeSlug }: Pro
                 : 'text-gris-texte border-transparent hover:text-marine hover:border-marine/30'
             )}
           >
-            Toutes
+            {t('section.all')}
           </Link>
 
           {children.map((c) => {
@@ -66,7 +69,7 @@ export default function CategorySubNav({ parentSlug, children, activeSlug }: Pro
                 )}
               >
                 {c.icon && <span>{c.icon}</span>}
-                {c.name}
+                {translateCategory(c.slug, c.name, lang)}
               </Link>
             );
           })}

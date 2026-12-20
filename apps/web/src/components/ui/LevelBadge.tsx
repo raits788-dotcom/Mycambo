@@ -2,6 +2,8 @@
 
 import { Award, ShieldCheck, Crown, Star, Gem } from 'lucide-react';
 import { getLevel, type Level } from '@/lib/levels';
+import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateLabel } from '@/lib/i18n/categoryNames';
 
 const ICONS: Record<Level, any> = {
   inscrit: Award,
@@ -20,8 +22,11 @@ export function LevelBadge({
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
 }) {
+  const { t } = useLang();
   const cfg = getLevel(level);
   const Icon = ICONS[(level as Level) || 'inscrit'] || Award;
+  // "Inscrit" est traduit ; Bronze/Silver/Gold/Platine restent (noms de marque).
+  const badgeText = cfg.badge === 'Inscrit' ? t('level.inscrit') : cfg.badge;
 
   const sizes = {
     sm: { padding: 'px-2 py-0.5', icon: 10, text: 'text-[10px]' },
@@ -35,7 +40,7 @@ export function LevelBadge({
       className={`inline-flex items-center gap-1 rounded-full font-bold ${cfg.bg} ${cfg.text} ${s.padding} ${s.text}`}
     >
       <Icon size={s.icon} />
-      {showLabel && cfg.badge}
+      {showLabel && badgeText}
     </span>
   );
 }
@@ -47,6 +52,7 @@ export function SubLabels({
   labels: any[];
   size?: 'sm' | 'md';
 }) {
+  const { lang } = useLang();
   if (!labels || labels.length === 0) return null;
 
   const s = size === 'sm'
@@ -62,7 +68,7 @@ export function SubLabels({
           style={{ backgroundColor: l.color || '#1B3A6B' }}
         >
           {l.icon && <span>{l.icon}</span>}
-          {l.name}
+          {translateLabel(l.name, lang)}
         </span>
       ))}
     </div>

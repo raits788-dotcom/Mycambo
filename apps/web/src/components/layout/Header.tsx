@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import Sidebar from './Sidebar';
 import LanguageSelector from './LanguageSelector';
 import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 import {
   SECTORS, DISCOVER, HUBS, FIXED_LEFT, FIXED_RIGHT, type NavItem,
 } from '@/lib/nav-config';
@@ -423,12 +424,19 @@ const NAV_KEYS: Record<string, string> = {
   annonces: 'nav.classifieds',
   createurs: 'nav.creators',
   partenaire: 'nav.partner',
+  // Familles de catégories (menu principal)
+  hotel: 'nav.hotels',
+  restaurant: 'nav.restaurants',
+  association: 'nav.associations',
+  'autres-commerces': 'nav.commerces',
 };
 
 function NavItemLink({ item, pathname }: { item: any; pathname: string }) {
-  const { t } = useLang();
-  // Libellé traduit si c'est un item fixe connu, sinon le label d'origine (DB).
-  const label = NAV_KEYS[item.id] ? t(NAV_KEYS[item.id]) : item.label;
+  const { t, lang } = useLang();
+  // Libellé : clé i18n connue, sinon traduction par slug de catégorie, sinon nom base.
+  const label = NAV_KEYS[item.id]
+    ? t(NAV_KEYS[item.id])
+    : translateCategory(item.id, item.label, lang);
   const isActive = (() => {
     if (item.href === '/rubrique/hotel' && pathname.startsWith('/rubrique/hotel')) return true;
     if (item.href === '/rubrique/restaurant' && pathname.startsWith('/rubrique/restaurant')) return true;
@@ -466,11 +474,14 @@ function NavItemLink({ item, pathname }: { item: any; pathname: string }) {
           {isActive && <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-ic-or rounded-t-full" />}
         </Link>
         <div className="absolute top-full left-0 min-w-[200px] bg-white border border-gris-ligne rounded-md shadow-cb-md py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-          {item.submenu.map((sub: any, i: number) => (
-            <Link key={i} href={sub.href} className="block px-4 py-2.5 text-sm text-marine hover:bg-gris-fond">
-              {sub.label}
-            </Link>
-          ))}
+          {item.submenu.map((sub: any, i: number) => {
+            const subSlug = sub.slug || (typeof sub.href === 'string' ? sub.href.split('/').pop() : '');
+            return (
+              <Link key={i} href={sub.href} className="block px-4 py-2.5 text-sm text-marine hover:bg-gris-fond">
+                {translateCategory(subSlug, sub.label, lang)}
+              </Link>
+            );
+          })}
         </div>
       </div>
     );

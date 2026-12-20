@@ -7,9 +7,10 @@ import { Star, ArrowRight, Loader2 } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 import { LevelBadge, SubLabels } from '@/components/ui/LevelBadge';
 import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 
 export default function CoupDeCoeurCarousel() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +26,7 @@ export default function CoupDeCoeurCarousel() {
         .from('businesses')
         .select(`
           id, slug, name, city, description, photos, tenant_id,
-          categories(name, icon),
+          categories(name, icon, slug),
           tenants!inner(id, name, verification_level)
         `)
         .eq('is_featured', true)
@@ -69,6 +70,7 @@ export default function CoupDeCoeurCarousel() {
           description: b.description,
           image: b.photos?.[0],
           categoryName: b.categories?.name,
+          categorySlug: b.categories?.slug,
           level: b.tenants?.verification_level || 'inscrit',
           labels: labelsByTenant[b.tenant_id] || [],
         }))
@@ -142,7 +144,7 @@ export default function CoupDeCoeurCarousel() {
               <div className="p-4">
                 {item.categoryName && (
                   <div className="text-[10px] font-bold text-marine uppercase tracking-wider mb-1">
-                    {item.categoryName}
+                    {translateCategory(item.categorySlug, item.categoryName, lang)}
                   </div>
                 )}
 
