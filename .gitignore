@@ -50,7 +50,9 @@ coverage
 # ============================================
 # LOGS
 # ============================================
-logs
+/logs
+# Ne pas ignorer la route admin "Logs & audit" (dossier de pages, pas des logs)
+!apps/admin/src/app/**/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
