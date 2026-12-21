@@ -2480,3 +2480,47 @@ export async function getRecentJobOffersCount(days = 7): Promise<number> {
   if (error) return 0;
   return count || 0;
 }
+
+// Trace un envoi en masse (accès tenants, relances vérifs) dans audit_logs,
+// pour qu'il soit consultable ensuite dans la page Logs & audit.
+// results = détail par cible { email, ok, error? }.
+export async function logBulkAction(
+  action: string,
+  results: { email: string; ok: boolean; error?: string }[]
+) {
+  const supabase = getSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  const ok = results.filter((r) => r.ok).length;
+  const failed = results.filter((r) => !r.ok);
+  try {
+    await supabase.from('audit_logs').insert({
+      actor_id: user?.id ?? null,
+      actor_type: 'superadmin',
+      action,
+      entity_type: 'bulk',
+      entity_id: null,
+      changes: {
+        total: results.length,
+        ok,
+        failed: failed.length,
+        failures: failed.map((f) => ({ email: f.email, error: f.error || 'ERREUR' })),
+      },
+    });
+  } catch {
+    /* la trace est best-effort : ne jamais bloquer l'action principale */
+  }
+}
+
+// Historique des envois en masse (accès tenants, relances vérifs) pour la
+// page Logs & audit : actions bulk_* écrites par logBulkAction.
+export async function getBulkActionLogs(limit = 50) {
+  const supabase = getSupabase();
+  const { data, error } = await supabase
+    .from('audit_logs')
+    .select('id, action, changes, created_at')
+    .in('action', ['bulk_send_access', 'bulk_remind_verification'])
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) { console.error('getBulkActionLogs error:', error); return []; }
+  return data || [];
+}

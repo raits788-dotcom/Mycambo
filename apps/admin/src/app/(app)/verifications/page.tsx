@@ -13,6 +13,7 @@ import {
   remindTenantToSubmitVerification,
   approveVerification,
   rejectVerification,
+  logBulkAction,
 } from '@/lib/services';
 
 type TabId = 'submitted' | 'pending' | 'history';
@@ -50,18 +51,27 @@ export default function VerificationsPage() {
     if (targets.length === 0) return;
     if (!confirm(`Relancer ${targets.length} établissement(s) sélectionné(s) ?`)) return;
     setBulkSending(true);
-    let ok = 0;
+    const results: { email: string; ok: boolean; error?: string }[] = [];
     for (const b of targets) {
       try {
         await remindTenantToSubmitVerification(b.tenant_id, b.id, b.email);
-        ok++;
-      } catch {
-        /* on continue malgré une erreur ponctuelle */
+        results.push({ email: b.email, ok: true });
+      } catch (e) {
+        results.push({ email: b.email, ok: false, error: e instanceof Error ? e.message : 'ERREUR' });
       }
     }
+    await logBulkAction('bulk_remind_verification', results);
     setBulkSending(false);
     setSelectedIds(new Set());
-    alert(`✅ ${ok}/${targets.length} relance(s) envoyée(s).`);
+
+    const ok = results.filter((r) => r.ok).length;
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length === 0) {
+      alert(`✅ ${ok}/${targets.length} relances envoyées avec succès.`);
+    } else {
+      const detail = failed.map((f) => `• ${f.email} — ${f.error}`).join('\n');
+      alert(`⚠️ ${ok}/${targets.length} relances envoyées.\n\n${failed.length} échec(s) :\n${detail}\n\n(Détail aussi disponible dans Logs & audit.)`);
+    }
   };
 
   const reload = async () => {

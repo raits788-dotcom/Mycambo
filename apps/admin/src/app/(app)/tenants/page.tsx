@@ -6,7 +6,7 @@ import {
   Search, Plus, Filter, Eye, Shield, KeyRound, Building2,
   MoreHorizontal, Loader2, Trash2, Award, Send,
 } from 'lucide-react';
-import { getTenants, deleteTenant, resendPartnerAccess, VERIFICATION_LEVELS, type VerificationLevel } from '@/lib/services';
+import { getTenants, deleteTenant, resendPartnerAccess, logBulkAction, VERIFICATION_LEVELS, type VerificationLevel } from '@/lib/services';
 import CreateTenantModal from '@/components/CreateTenantModal';
 
 interface Tenant {
@@ -106,18 +106,28 @@ export default function TenantsPage() {
     if (targets.length === 0) return;
     if (!confirm(`Envoyer l'accès à ${targets.length} partenaire(s) sélectionné(s) ?`)) return;
     setBulkSending(true);
-    let ok = 0;
+    const results: { email: string; ok: boolean; error?: string }[] = [];
     for (const t of targets) {
       try {
         await resendPartnerAccess(t.id, t.email);
-        ok++;
-      } catch {
-        /* on continue malgré une erreur ponctuelle */
+        results.push({ email: t.email, ok: true });
+      } catch (e) {
+        results.push({ email: t.email, ok: false, error: e instanceof Error ? e.message : 'ERREUR' });
       }
     }
+    // Trace l'opération dans les logs (consultable dans Logs & audit).
+    await logBulkAction('bulk_send_access', results);
     setBulkSending(false);
     setSelectedIds(new Set());
-    alert(`✅ ${ok}/${targets.length} accès envoyé(s).`);
+
+    const ok = results.filter((r) => r.ok).length;
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length === 0) {
+      alert(`✅ ${ok}/${targets.length} accès envoyés avec succès.`);
+    } else {
+      const detail = failed.map((f) => `• ${f.email} — ${f.error}`).join('\n');
+      alert(`⚠️ ${ok}/${targets.length} accès envoyés.\n\n${failed.length} échec(s) :\n${detail}\n\n(Détail aussi disponible dans Logs & audit.)`);
+    }
   };
 
   return (
