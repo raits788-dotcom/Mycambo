@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase';
+import { getRecentActivity, getTopBusinesses, getPlanDistribution } from '@/lib/services';
 import {
   TrendingUp,
   Users,
@@ -10,7 +11,29 @@ import {
   Download,
   Calendar,
   MapPin,
+  Activity,
+  Store,
+  CreditCard,
+  ArrowUpRight,
+  ArrowDownRight,
 } from 'lucide-react';
+
+const ACTIVITY_LABELS: Record<string, string> = {
+  login: 'Connexion', logout: 'Déconnexion',
+  update_business: 'Modification de fiche', create_business: 'Création d’établissement',
+  submit_verification: 'Dossier soumis', create_job_offer: 'Offre publiée',
+  approve_verification: 'Dossier validé', reject_verification: 'Dossier refusé',
+};
+
+function timeAgo(v: string): string {
+  const diff = Date.now() - new Date(v).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "à l'instant";
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `il y a ${h} h`;
+  return `il y a ${Math.floor(h / 24)} j`;
+}
 
 // Les icônes des KPI restent côté code ; les valeurs viennent de la base.
 const KPI_META = [
@@ -23,6 +46,9 @@ const KPI_META = [
 export default function StatsPage() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [activity, setActivity] = useState<any[]>([]);
+  const [topBiz, setTopBiz] = useState<any[]>([]);
+  const [plans, setPlans] = useState<any[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -36,10 +62,22 @@ export default function StatsPage() {
         setLoading(false);
       }
     })();
+    // Sections complémentaires (best-effort, indépendantes du RPC).
+    getRecentActivity(10).then(setActivity).catch(() => {});
+    getTopBusinesses(6).then(setTopBiz).catch(() => {});
+    getPlanDistribution().then(setPlans).catch(() => {});
   }, []);
 
   const fmt = (n: number | undefined) =>
     typeof n === 'number' ? n.toLocaleString('fr-FR') : '—';
+
+  // Variation vs période précédente, si le RPC fournit la clé *_prev.
+  const delta = (key: string): number | null => {
+    const cur = stats?.[key];
+    const prev = stats?.[key.replace(/_30d$/, '_prev_30d')];
+    if (typeof cur !== 'number' || typeof prev !== 'number' || prev === 0) return null;
+    return Math.round(((cur - prev) / prev) * 100);
+  };
 
   // KPI à partir des données base
   const KPIS = KPI_META.map((m) => ({
@@ -47,6 +85,7 @@ export default function StatsPage() {
     value: fmt(stats?.[m.key]),
     icon: m.icon,
     color: m.color,
+    delta: delta(m.key),
   }));
 
   // Top catégories / villes (normalisés en %)
@@ -108,7 +147,14 @@ export default function StatsPage() {
                 {kpi.label}
               </div>
               <div className="text-3xl font-extrabold text-marine mb-1">{kpi.value}</div>
-              <div className="text-xs text-gris-doux">sur les 30 derniers jours</div>
+              {kpi.delta !== null ? (
+                <div className={'text-xs font-bold inline-flex items-center gap-1 ' + (kpi.delta >= 0 ? 'text-green-600' : 'text-red-600')}>
+                  {kpi.delta >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+                  {kpi.delta >= 0 ? '+' : ''}{kpi.delta}% vs 30j préc.
+                </div>
+              ) : (
+                <div className="text-xs text-gris-doux">sur les 30 derniers jours</div>
+              )}
             </div>
           );
         })}
@@ -172,6 +218,79 @@ export default function StatsPage() {
             ))}
           </ul>
         </div>
+      </div>
+
+      {/* Top établissements + Répartition par formule */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+        <div className="bg-white rounded-xl border border-gris-ligne p-6 shadow-cb-sm">
+          <div className="flex items-center gap-2 mb-5">
+            <Store size={16} className="text-marine" />
+            <h2 className="font-bold text-marine">Top établissements (vues)</h2>
+          </div>
+          {topBiz.length === 0 ? (
+            <p className="text-sm text-gris-doux">Aucune donnée de vue pour le moment.</p>
+          ) : (
+            <ul className="space-y-3">
+              {topBiz.map((b, i) => (
+                <li key={b.id} className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-2.5">
+                    <span className="w-5 text-gris-doux font-bold">{i + 1}</span>
+                    <span className="font-bold text-marine">{b.name}</span>
+                  </span>
+                  <span className="text-gris-texte">{b.views.toLocaleString('fr-FR')} vues</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="bg-white rounded-xl border border-gris-ligne p-6 shadow-cb-sm">
+          <div className="flex items-center gap-2 mb-5">
+            <CreditCard size={16} className="text-marine" />
+            <h2 className="font-bold text-marine">Répartition par formule</h2>
+          </div>
+          {plans.length === 0 ? (
+            <p className="text-sm text-gris-doux">Aucun abonnement actif.</p>
+          ) : (
+            <ul className="space-y-3">
+              {plans.map((p) => (
+                <li key={p.name} className="flex items-center justify-between text-sm">
+                  <span className="font-bold text-marine">{p.name}</span>
+                  <span className="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full bg-marine/10 text-marine text-xs font-bold">
+                    {p.count}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Flux d'activité récente */}
+      <div className="bg-white rounded-xl border border-gris-ligne p-6 shadow-cb-sm mt-5">
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2">
+            <Activity size={16} className="text-marine" />
+            <h2 className="font-bold text-marine">Activité récente</h2>
+          </div>
+          <a href="/logs" className="text-xs font-bold text-marine hover:underline">Voir tous les logs →</a>
+        </div>
+        {activity.length === 0 ? (
+          <p className="text-sm text-gris-doux">Aucune activité récente.</p>
+        ) : (
+          <ul className="divide-y divide-gris-ligne">
+            {activity.map((a) => (
+              <li key={a.id} className="flex items-center justify-between py-2.5 text-sm">
+                <span className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-marine/40" />
+                  <span className="text-marine font-medium">{ACTIVITY_LABELS[a.action] || a.action}</span>
+                  {a.entity_type && <span className="text-gris-doux text-xs">· {a.entity_type}</span>}
+                </span>
+                <span className="text-xs text-gris-doux">{timeAgo(a.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </>
   );

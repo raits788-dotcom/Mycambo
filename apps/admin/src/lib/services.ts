@@ -223,6 +223,90 @@ export async function getAuditLogs(limit = 50) {
   return data || [];
 }
 
+// ── Logs de connexion (table login_logs) ────────────────────────────────────
+export async function getLoginLogs(opts?: { limit?: number; search?: string; onlyFailed?: boolean }) {
+  const supabase = getSupabase();
+  let q = supabase
+    .from('login_logs')
+    .select('id, user_id, email, ip, user_agent, success, created_at')
+    .order('created_at', { ascending: false })
+    .limit(opts?.limit ?? 100);
+  if (opts?.onlyFailed) q = q.eq('success', false);
+  if (opts?.search && opts.search.trim()) q = q.ilike('email', `%${opts.search.trim()}%`);
+  const { data, error } = await q;
+  if (error) { console.error('getLoginLogs error:', error); return []; }
+  return data || [];
+}
+
+// ── Activité partenaires : audit_logs d'acteurs tenant, enrichis du nom ──────
+export async function getPartnerActivity(opts?: { limit?: number; search?: string }) {
+  const supabase = getSupabase();
+  let q = supabase
+    .from('audit_logs')
+    .select('id, actor_id, actor_type, action, entity_type, entity_id, changes, ip, created_at')
+    .eq('actor_type', 'tenant')
+    .order('created_at', { ascending: false })
+    .limit(opts?.limit ?? 100);
+  const { data, error } = await q;
+  if (error) { console.error('getPartnerActivity error:', error); return []; }
+
+  let rows = data || [];
+  if (opts?.search && opts.search.trim()) {
+    const term = opts.search.trim().toLowerCase();
+    rows = rows.filter((r: any) =>
+      (r.action || '').toLowerCase().includes(term) ||
+      (r.entity_type || '').toLowerCase().includes(term)
+    );
+  }
+  return rows;
+}
+
+// ── Compléments page Statistiques ───────────────────────────────────────────
+
+// Flux d'activité récente (dernières actions tous acteurs confondus).
+export async function getRecentActivity(limit = 12) {
+  const supabase = getSupabase();
+  const { data } = await supabase
+    .from('audit_logs')
+    .select('id, actor_type, action, entity_type, created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  return data || [];
+}
+
+// Top établissements par nombre de vues (business_events).
+export async function getTopBusinesses(limit = 6) {
+  const supabase = getSupabase();
+  const { data: evs } = await supabase
+    .from('business_events')
+    .select('business_id')
+    .eq('event_type', 'view');
+  const counts = new Map<string, number>();
+  for (const e of evs || []) counts.set(e.business_id, (counts.get(e.business_id) || 0) + 1);
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
+  if (top.length === 0) return [];
+  const ids = top.map(([id]) => id);
+  const { data: biz } = await supabase.from('businesses').select('id, name').in('id', ids);
+  const nameOf = new Map((biz || []).map((b: any) => [b.id, b.name]));
+  return top.map(([id, count]) => ({ id, name: nameOf.get(id) || '—', views: count }));
+}
+
+// Répartition des tenants par formule.
+export async function getPlanDistribution() {
+  const supabase = getSupabase();
+  // subscriptions.plan → plans.name ; fallback: compter par plan_id.
+  const { data } = await supabase
+    .from('subscriptions')
+    .select('status, plan:plans(name)')
+    .eq('status', 'active');
+  const counts = new Map<string, number>();
+  for (const s of data || []) {
+    const name = (s as any).plan?.name || 'Découverte';
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  return [...counts.entries()].map(([name, count]) => ({ name, count }));
+}
+
 // ============================================================================
 // DASHBOARD STATS
 // ============================================================================

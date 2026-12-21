@@ -49,7 +49,8 @@ export default function HoursEditor({ value, onChange }: Props) {
                   <span className="text-[11px] text-gris-doux">{day.closed ? 'Fermé' : 'Ouvert'}</span>
                 </label>
                 {!day.closed && (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {/* Créneau 1 (matin) */}
                     <input
                       type="time"
                       value={day.open || '08:00'}
@@ -59,10 +60,46 @@ export default function HoursEditor({ value, onChange }: Props) {
                     <span className="text-gris-doux text-xs">–</span>
                     <input
                       type="time"
-                      value={day.close || '18:00'}
+                      value={day.close || '12:00'}
                       onChange={(e) => setDay(d.key, { close: e.target.value })}
                       className="px-2 py-1 text-xs rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
                     />
+
+                    {/* Créneau 2 (après-midi) : affiché s'il existe */}
+                    {day.open2 !== undefined ? (
+                      <>
+                        <span className="text-gris-doux text-xs mx-0.5">+</span>
+                        <input
+                          type="time"
+                          value={day.open2 || '14:00'}
+                          onChange={(e) => setDay(d.key, { open2: e.target.value })}
+                          className="px-2 py-1 text-xs rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
+                        />
+                        <span className="text-gris-doux text-xs">–</span>
+                        <input
+                          type="time"
+                          value={day.close2 || '18:00'}
+                          onChange={(e) => setDay(d.key, { close2: e.target.value })}
+                          className="px-2 py-1 text-xs rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDay(d.key, { open2: undefined, close2: undefined })}
+                          className="text-gris-doux hover:text-rouge-khmer text-xs px-1"
+                          title="Retirer le 2e créneau"
+                        >
+                          ✕
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setDay(d.key, { open2: '14:00', close2: '18:00' })}
+                        className="text-[11px] font-bold text-marine hover:underline px-1"
+                      >
+                        + après-midi
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

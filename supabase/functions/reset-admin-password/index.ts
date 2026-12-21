@@ -46,15 +46,39 @@ serve(async (req) => {
 
     const tenant = tenantUser.tenants as any;
 
+    // Vérifier que le compte auth existe réellement. Un partenaire invité mais
+    // jamais activé n'a pas encore de ligne auth.users -> generateLink type
+    // "recovery" renvoyait "User not found" (USER_NOT_FOUND). Dans ce cas on
+    // envoie plutôt un lien d'activation (type invite) qui crée/active le compte.
+    let authUserExists = false;
+    if (tenantUser.user_id) {
+      const { data: byId } = await supabase.auth.admin.getUserById(tenantUser.user_id);
+      authUserExists = !!byId?.user;
+    }
+
+    const linkType = authUserExists ? "recovery" : "invite";
     const { data: linkData, error: linkErr } = await supabase.auth.admin.generateLink({
-      type: "recovery",
+      type: linkType as any,
       email: tenant.email,
       options: {
         redirectTo: `${Deno.env.get("SITE_URL") || "https://mycambo.net"}/espace-partenaire/connexion`,
       },
     });
 
-    if (linkErr) throw linkErr;
+    if (linkErr) {
+      // Message clair côté admin au lieu d'un "User not found" brut.
+      return new Response(JSON.stringify({ error: "LINK_FAILED", detail: String(linkErr.message || linkErr) }), {
+        status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const subject = authUserExists
+      ? "Réinitialisation de votre mot de passe myCAMBO"
+      : "Activez votre accès partenaire myCAMBO";
+    const intro = authUserExists
+      ? "Un administrateur a demandé la réinitialisation de votre mot de passe."
+      : "Votre accès partenaire est prêt : définissez votre mot de passe pour l'activer.";
+    const cta = authUserExists ? "Définir un nouveau mot de passe" : "Activer mon accès";
 
     await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-email`, {
       method: "POST",
@@ -64,10 +88,10 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         to: tenant.email,
-        subject: "Réinitialisation de votre mot de passe myCAMBO",
+        subject,
         html: `<p>Bonjour ${tenant.name},</p>
-               <p>Un SuperAdmin a demandé la réinitialisation de votre mot de passe.</p>
-               <p><a href="${linkData.properties.action_link}">Cliquez ici pour définir un nouveau mot de passe</a></p>
+               <p>${intro}</p>
+               <p><a href="${linkData.properties.action_link}">${cta}</a></p>
                <p>Ce lien expire dans 24h.</p>`,
         tenant_id,
       }),
@@ -76,12 +100,12 @@ serve(async (req) => {
     await supabase.from("audit_logs").insert({
       actor_id: user.id,
       actor_type: "superadmin",
-      action: "reset_password",
+      action: authUserExists ? "reset_password" : "resend_activation",
       entity_type: "tenant",
       entity_id: tenant_id,
     });
 
-    return new Response(JSON.stringify({ success: true, email: tenant.email }), {
+    return new Response(JSON.stringify({ success: true, email: tenant.email, activation: !authUserExists }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {

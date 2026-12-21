@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Search, Plus, Filter, Eye, Shield, KeyRound, Building2,
-  MoreHorizontal, Loader2, Trash2, Award,
+  MoreHorizontal, Loader2, Trash2, Award, Send,
 } from 'lucide-react';
-import { getTenants, deleteTenant, VERIFICATION_LEVELS, type VerificationLevel } from '@/lib/services';
+import { getTenants, deleteTenant, resendPartnerAccess, VERIFICATION_LEVELS, type VerificationLevel } from '@/lib/services';
 import CreateTenantModal from '@/components/CreateTenantModal';
 
 interface Tenant {
@@ -50,6 +50,9 @@ export default function TenantsPage() {
   const [levelFilter, setLevelFilter] = useState<'all' | VerificationLevel>('all');
   const [showCreate, setShowCreate] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  // Sélection multiple pour l'envoi des accès en masse.
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkSending, setBulkSending] = useState(false);
 
   const reload = async () => {
     setLoading(true);
@@ -57,6 +60,13 @@ export default function TenantsPage() {
     setTenants(data as Tenant[]);
     setLoading(false);
   };
+
+  const toggleSelect = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     reload();
@@ -84,6 +94,31 @@ export default function TenantsPage() {
     const matchLevel = levelFilter === 'all' || t.verification_level === levelFilter;
     return matchSearch && matchStatus && matchLevel;
   });
+
+  const toggleSelectAll = () =>
+    setSelectedIds((prev) =>
+      prev.size === filtered.length ? new Set() : new Set(filtered.map((t) => t.id))
+    );
+
+  // Envoi des accès en masse : renvoie un lien magique à chaque tenant sélectionné.
+  const handleBulkAccess = async () => {
+    const targets = filtered.filter((t) => selectedIds.has(t.id));
+    if (targets.length === 0) return;
+    if (!confirm(`Envoyer l'accès à ${targets.length} partenaire(s) sélectionné(s) ?`)) return;
+    setBulkSending(true);
+    let ok = 0;
+    for (const t of targets) {
+      try {
+        await resendPartnerAccess(t.id, t.email);
+        ok++;
+      } catch {
+        /* on continue malgré une erreur ponctuelle */
+      }
+    }
+    setBulkSending(false);
+    setSelectedIds(new Set());
+    alert(`✅ ${ok}/${targets.length} accès envoyé(s).`);
+  };
 
   return (
     <>
@@ -145,6 +180,32 @@ export default function TenantsPage() {
         </div>
       </div>
 
+      {/* Barre d'envoi en masse */}
+      {selectedIds.size > 0 && (
+        <div className="flex items-center justify-between bg-marine text-white rounded-xl px-4 py-2.5 mb-3">
+          <span className="text-xs font-bold">{selectedIds.size} partenaire(s) sélectionné(s)</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSelectedIds(new Set())}
+              className="text-xs font-bold text-white/80 hover:text-white px-3 py-1.5"
+            >
+              Annuler
+            </button>
+            <button
+              onClick={handleBulkAccess}
+              disabled={bulkSending}
+              className="flex items-center gap-2 bg-white text-marine font-bold text-xs px-4 py-2 rounded-full hover:bg-white/90 disabled:opacity-50"
+            >
+              {bulkSending ? (
+                <><Loader2 size={12} className="animate-spin" /> Envoi…</>
+              ) : (
+                <><Send size={12} /> Envoyer les accès</>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white rounded-xl border border-gris-ligne overflow-hidden shadow-cb-sm">
         {loading ? (
           <div className="p-12 text-center">
@@ -155,6 +216,14 @@ export default function TenantsPage() {
           <table className="w-full text-sm">
             <thead className="bg-gris-fond text-gris-texte text-xs uppercase tracking-wider">
               <tr>
+                <th className="px-3 py-3 w-10">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.size === filtered.length && filtered.length > 0}
+                    onChange={toggleSelectAll}
+                    className="w-4 h-4 accent-marine align-middle"
+                  />
+                </th>
                 <th className="text-left px-5 py-3 font-bold">Partenaire</th>
                 <th className="text-left px-3 py-3 font-bold">Niveau</th>
                 <th className="text-left px-3 py-3 font-bold">Établissements</th>
@@ -167,7 +236,7 @@ export default function TenantsPage() {
             <tbody className="divide-y divide-gris-ligne">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-gris-texte">
+                  <td colSpan={8} className="text-center py-12 text-gris-texte">
                     Aucun tenant ne correspond à ces filtres.
                   </td>
                 </tr>
@@ -176,6 +245,14 @@ export default function TenantsPage() {
                   const levelConfig = VERIFICATION_LEVELS[tenant.verification_level || 'inscrit'];
                   return (
                     <tr key={tenant.id} className="hover:bg-gris-fond/50 transition-colors">
+                      <td className="px-3 py-4 text-center">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(tenant.id)}
+                          onChange={() => toggleSelect(tenant.id)}
+                          className="w-4 h-4 accent-marine align-middle"
+                        />
+                      </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-lg bg-marine/10 text-marine flex items-center justify-center flex-shrink-0">

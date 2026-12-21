@@ -56,12 +56,28 @@ serve(async (req) => {
     // 3. Envoyer l'email
     const from = Deno.env.get("EMAIL_FROM") || "contact@mycambo.net";
 
+    // Version texte propre (évite le "content: auto" qui génère un texte mal
+    // encodé — cause des =3d / =c3=a9 vus dans certains clients comme Outlook).
+    const plainText = html
+      .replace(/<\s*(br|\/p|\/div|\/h[1-6]|\/li)\s*\/?>/gi, "\n")
+      .replace(/<\s*li[^>]*>/gi, "• ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/\n{3,}/g, "\n\n")
+      .replace(/[ \t]+\n/g, "\n")
+      .trim();
+
     await client.send({
       from: `My Cambo <${from}>`,
       to,
       subject,
-      html,
-      content: "auto",
+      content: plainText,     // partie text/plain explicite et lisible
+      html,                   // partie text/html
     });
 
     await client.close();
