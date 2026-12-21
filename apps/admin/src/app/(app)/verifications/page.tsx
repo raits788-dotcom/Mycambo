@@ -28,6 +28,41 @@ export default function VerificationsPage() {
   const [selected, setSelected] = useState<any>(null);
   const [rejectionModal, setRejectionModal] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
+  // Sélection multiple pour relance en masse (onglet "En attente").
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkSending, setBulkSending] = useState(false);
+
+  const toggleSelect = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+  const toggleSelectAll = () =>
+    setSelectedIds((prev) =>
+      prev.size === pending.length ? new Set() : new Set(pending.map((b) => b.id))
+    );
+
+  // Relance en masse : enchaîne les relances des établissements sélectionnés.
+  const handleBulkReminder = async () => {
+    const targets = pending.filter((b) => selectedIds.has(b.id));
+    if (targets.length === 0) return;
+    if (!confirm(`Relancer ${targets.length} établissement(s) sélectionné(s) ?`)) return;
+    setBulkSending(true);
+    let ok = 0;
+    for (const b of targets) {
+      try {
+        await remindTenantToSubmitVerification(b.tenant_id, b.id, b.email);
+        ok++;
+      } catch {
+        /* on continue malgré une erreur ponctuelle */
+      }
+    }
+    setBulkSending(false);
+    setSelectedIds(new Set());
+    alert(`✅ ${ok}/${targets.length} relance(s) envoyée(s).`);
+  };
 
   const reload = async () => {
     setLoading(true);
@@ -229,9 +264,41 @@ export default function VerificationsPage() {
             </div>
           ) : (
             <div className="space-y-3">
+              {/* Barre de sélection multiple */}
+              <div className="flex items-center justify-between bg-white rounded-xl border border-gris-ligne px-4 py-2.5">
+                <label className="flex items-center gap-2 text-xs font-bold text-gris-texte cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.size === pending.length && pending.length > 0}
+                    onChange={toggleSelectAll}
+                    className="w-4 h-4 accent-marine"
+                  />
+                  {selectedIds.size > 0 ? `${selectedIds.size} sélectionné(s)` : 'Tout sélectionner'}
+                </label>
+                {selectedIds.size > 0 && (
+                  <button
+                    onClick={handleBulkReminder}
+                    disabled={bulkSending}
+                    className="flex items-center gap-2 bg-amber-600 text-white font-bold text-xs px-4 py-2 rounded-full hover:bg-amber-700 disabled:opacity-50"
+                  >
+                    {bulkSending ? (
+                      <><Loader2 size={12} className="animate-spin" /> Envoi…</>
+                    ) : (
+                      <><Send size={12} /> Relancer les sélectionnés</>
+                    )}
+                  </button>
+                )}
+              </div>
+
               {pending.map((b) => (
                 <div key={b.id} className="bg-white rounded-xl border border-gris-ligne p-5 shadow-cb-sm">
                   <div className="flex items-start gap-4 flex-wrap">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(b.id)}
+                      onChange={() => toggleSelect(b.id)}
+                      className="w-4 h-4 accent-marine mt-4 flex-shrink-0"
+                    />
                     <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
                       <Store size={20} />
                     </div>

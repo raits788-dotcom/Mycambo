@@ -24,41 +24,37 @@ function approvedEmailHtml(name: string): string {
   // L'email d'approbation n'embarque PAS de lien d'accès : certains clients
   // mail (Outlook SafeLinks) réécrivent et cassent les liens. L'accès est
   // envoyé séparément par l'équipe myCAMBO (email dédié « Activer mon accès »).
+  // Email volontairement simple et robuste (une table, peu de styles inline) :
+  // s'affiche correctement partout, Outlook inclus.
   return `
-  <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:620px;margin:0 auto;color:#1B3A6B;">
-    <div style="background:#35A85B;padding:22px;border-radius:12px 12px 0 0;">
-      <h1 style="color:#fff;margin:0;font-size:22px;">🎉 Bienvenue sur myCAMBO !</h1>
-    </div>
-    <div style="border:1px solid #E6E9EF;border-top:none;border-radius:0 0 12px 12px;padding:24px;">
-      <p style="font-size:15px;">Bonjour <strong>${name}</strong>,</p>
-      <p style="font-size:14px;line-height:1.6;color:#5A6578;">
-        Nous avons le plaisir de vous annoncer que votre demande de partenariat a été
-        <strong style="color:#35A85B;">approuvée</strong> !
-      </p>
-
-      <div style="background:#EEF3FB;border-left:4px solid #1B3A6B;border-radius:8px;padding:16px;margin:20px 0;">
-        <p style="margin:0;font-size:14px;color:#1B3A6B;line-height:1.6;">
-          <strong>Votre accès arrive bientôt.</strong><br>
-          L'équipe myCAMBO va vous envoyer un second email avec votre lien
-          d'activation pour définir votre mot de passe et accéder à votre
-          espace partenaire.
-        </p>
-      </div>
-
-      <div style="background:#F5F7FA;border-radius:8px;padding:16px;margin:20px 0;">
-        <p style="margin:0 0 8px;font-size:14px;font-weight:bold;">Prochaines étapes :</p>
-        <ol style="margin:0;padding-left:18px;font-size:13px;color:#1B3A6B;line-height:1.8;">
-          <li>Vous recevrez votre lien d'accès par email</li>
-          <li>Vous définirez votre mot de passe</li>
-          <li>Vous choisirez une formule et compléterez vos établissements</li>
-        </ol>
-      </div>
-
-      <p style="font-size:12px;color:#9AA4B4;margin-top:24px;text-align:center;">
-        Pour toute question, contactez-nous à contact@mycambo.net
-      </p>
-    </div>
-  </div>`;
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6fb;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e6e9ef;">
+        <tr><td style="background:#35A85B;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:bold;">
+          Bienvenue sur myCAMBO
+        </td></tr>
+        <tr><td style="padding:28px;color:#1B3A6B;font-size:15px;line-height:1.6;">
+          <p style="margin:0 0 16px;">Bonjour <strong>${name}</strong>,</p>
+          <p style="margin:0 0 16px;">
+            Bonne nouvelle : votre demande de partenariat a été <strong>approuvée</strong>.
+          </p>
+          <p style="margin:0 0 16px;">
+            Vous allez recevoir un second email avec votre lien pour définir votre
+            mot de passe et accéder à votre espace partenaire.
+          </p>
+          <p style="margin:0 0 4px;font-weight:bold;">Les prochaines étapes :</p>
+          <p style="margin:0 0 16px;">
+            1. Recevoir votre lien d'accès par email<br>
+            2. Définir votre mot de passe<br>
+            3. Choisir une formule et compléter vos établissements
+          </p>
+          <p style="margin:24px 0 0;color:#9AA4B4;font-size:13px;">
+            Une question ? Écrivez-nous à contact@mycambo.net
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>`;
 }
 
 function rejectedEmailHtml(name: string, reason: string): string {

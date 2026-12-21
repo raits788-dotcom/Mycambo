@@ -17,10 +17,14 @@ export const DAYS: { key: DayKey; label: string; short: string }[] = [
 export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
 // Un jour : fermé, ou une plage open–close (format "HH:MM").
+// Un 2e créneau optionnel (open2/close2) permet matin + après-midi (pause déj).
+// Rétrocompatible : les fiches existantes n'ont que open/close.
 export interface DayHours {
   closed: boolean;
   open?: string;   // "08:00"
-  close?: string;  // "18:00"
+  close?: string;  // "12:00"
+  open2?: string;  // "14:00" (après-midi, optionnel)
+  close2?: string; // "18:00"
 }
 
 export interface StructuredHours {
@@ -53,9 +57,17 @@ export function displayHours(h: unknown): string | null {
   if (isStructured(h)) {
     if (h.always) return 'Ouvert 24h/24, 7j/7';
     const parts: string[] = [];
-    // Regroupe les jours consécutifs identiques.
+    // Plages d'un jour : "08:00–12:00, 14:00–18:00" si 2 créneaux.
+    const ranges = (d: DayHours) => {
+      const r: string[] = [];
+      if (d.open && d.close) r.push(`${d.open}–${d.close}`);
+      if (d.open2 && d.close2) r.push(`${d.open2}–${d.close2}`);
+      return r.join(', ');
+    };
+    // Regroupe les jours consécutifs identiques (2e créneau inclus dans la signature).
     let runStart = -1;
-    const sig = (d: DayHours) => (d.closed ? 'closed' : `${d.open || ''}-${d.close || ''}`);
+    const sig = (d: DayHours) =>
+      d.closed ? 'closed' : `${d.open || ''}-${d.close || ''}|${d.open2 || ''}-${d.close2 || ''}`;
     for (let i = 0; i <= DAYS.length; i++) {
       const cur = i < DAYS.length ? sig(h.days[DAYS[i].key]) : '__end__';
       const prev = runStart >= 0 ? sig(h.days[DAYS[runStart].key]) : null;
@@ -64,7 +76,7 @@ export function displayHours(h: unknown): string | null {
         const to = DAYS[i - 1].short;
         const label = runStart === i - 1 ? from : `${from}–${to}`;
         const dh = h.days[DAYS[runStart].key];
-        if (!dh.closed) parts.push(`${label} ${dh.open}–${dh.close}`);
+        if (!dh.closed) parts.push(`${label} ${ranges(dh)}`);
         runStart = i;
       } else if (prev === null) {
         runStart = i;

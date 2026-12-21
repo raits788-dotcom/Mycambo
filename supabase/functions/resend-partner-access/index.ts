@@ -70,13 +70,31 @@ serve(async (req) => {
       body: JSON.stringify({
         to: targetEmail,
         subject: "myCAMBO — Votre lien d'accès partenaire",
-        html: `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:480px;margin:0 auto;color:#1B3A6B;">
-          <div style="background:#1B3A6B;padding:20px;border-radius:12px 12px 0 0;"><h1 style="color:#fff;margin:0;font-size:18px;">Votre accès partenaire</h1></div>
-          <div style="border:1px solid #E6E9EF;border-top:none;border-radius:0 0 12px 12px;padding:22px;">
-            <p style="font-size:14px;color:#5A6578;">Cliquez pour activer votre compte et définir votre mot de passe :</p>
-            <p style="text-align:center;margin:18px 0;"><a href="${link}" style="background:#1B3A6B;color:#fff;text-decoration:none;font-weight:bold;padding:12px 26px;border-radius:24px;display:inline-block;">Activer mon accès</a></p>
-            <p style="font-size:12px;color:#9AA4B4;">Lien valable 30 jours, utilisable une seule fois.</p>
-          </div></div>`,
+        html: `
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6fb;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e6e9ef;">
+        <tr><td style="background:#1B3A6B;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:bold;">
+          Votre accès partenaire
+        </td></tr>
+        <tr><td style="padding:28px;color:#1B3A6B;font-size:15px;line-height:1.6;">
+          <p style="margin:0 0 16px;">
+            Cliquez sur le bouton ci-dessous pour activer votre compte et définir votre mot de passe.
+          </p>
+          <p style="margin:0 0 20px;">
+            <a href="${link}" style="background:#1B3A6B;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 26px;display:inline-block;">Activer mon accès</a>
+          </p>
+          <p style="margin:0 0 16px;font-size:13px;color:#5A6578;">
+            Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+            <a href="${link}" style="color:#1B3A6B;">${link}</a>
+          </p>
+          <p style="margin:0;color:#9AA4B4;font-size:13px;">
+            Lien valable 30 jours, utilisable une seule fois.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>`,
       }),
     });
 
