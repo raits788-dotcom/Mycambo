@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { X, Lock, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 
 interface SidebarProps {
   open: boolean;
@@ -11,7 +12,7 @@ interface SidebarProps {
   items: any[];
 }
 
-// Items fixes → clé de traduction (catégories DB laissées telles quelles).
+// Items fixes → clé de traduction ; les catégories sont traduites par slug.
 const NAV_KEYS: Record<string, string> = {
   accueil: 'nav.home',
   decouvrir: 'nav.discover',
@@ -19,10 +20,14 @@ const NAV_KEYS: Record<string, string> = {
   annonces: 'nav.classifieds',
   createurs: 'nav.creators',
   partenaire: 'nav.partner',
+  hotel: 'nav.hotels',
+  restaurant: 'nav.restaurants',
+  association: 'nav.associations',
+  'autres-commerces': 'nav.commerces',
 };
 
 export default function Sidebar({ open, onClose, items }: SidebarProps) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <>
       <div
@@ -68,22 +73,25 @@ export default function Sidebar({ open, onClose, items }: SidebarProps) {
                 )}
               >
                 {item.highlight && <Star size={14} className="fill-ic-or" />}
-                <span className="flex-1">{NAV_KEYS[item.id] ? t(NAV_KEYS[item.id]) : item.label}</span>
+                <span className="flex-1">{NAV_KEYS[item.id] ? t(NAV_KEYS[item.id]) : translateCategory(item.id, item.label, lang)}</span>
                 {!item.active && <Lock size={12} />}
               </Link>
               {item.submenu && item.active && (
                 <ul className="pl-5 pb-2">
-                  {item.submenu.map((sub: any, i: number) => (
+                  {item.submenu.map((sub: any, i: number) => {
+                    const subSlug = sub.slug || (typeof sub.href === 'string' ? sub.href.split('/').pop() : '');
+                    return (
                     <li key={i}>
                       <Link
                         href={sub.href}
                         onClick={onClose}
                         className="block px-5 py-2 text-xs text-gris-texte hover:text-marine hover:bg-gris-fond transition-colors"
                       >
-                        {sub.label}
+                        {translateCategory(subSlug, sub.label, lang)}
                       </Link>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </li>

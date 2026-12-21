@@ -1,62 +1,29 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
 import SectionSubNav from '@/components/layout/SectionSubNav';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 // Sous-barre Créateurs : filtres par type de créateur (?cat=).
 const CREATEURS_LINKS = [
-  { label: 'Vidéastes', cat: 'video', icon: '🎬' },
-  { label: 'Photographes', cat: 'photo', icon: '📷' },
-  { label: 'Blogueurs', cat: 'blog', icon: '✍️' },
-  { label: 'Influenceurs', cat: 'influence', icon: '⭐' },
+  { label: 'Vidéastes', labelKey: 'crea.videographers', cat: 'video', icon: '🎬' },
+  { label: 'Photographes', labelKey: 'crea.photographers', cat: 'photo', icon: '📷' },
+  { label: 'Blogueurs', labelKey: 'crea.bloggers', cat: 'blog', icon: '✍️' },
+  { label: 'Influenceurs', labelKey: 'crea.influencers', cat: 'influence', icon: '⭐' },
 ];
 
-export const metadata: Metadata = {
-  title: 'Créateurs',
-  description:
-    'Découvrez les créateurs de contenu qui font vivre le Cambodge : vidéastes, photographes, blogueurs.',
-};
-
 const CREATEURS = [
-  {
-    name: 'Sok Travel',
-    desc: 'Vidéos de voyage à travers le Cambodge.',
-    icon: '🎥',
-    color: 'bg-ic-rose',
-  },
-  {
-    name: 'Khmer Foodie',
-    desc: 'La cuisine khmère, recette par recette.',
-    icon: '🍜',
-    color: 'bg-ic-orange',
-  },
-  {
-    name: 'Angkor Lens',
-    desc: 'Photographie des temples et paysages.',
-    icon: '📷',
-    color: 'bg-ic-bleu',
-  },
-  {
-    name: 'Vanna Lifestyle',
-    desc: 'Vie quotidienne à Phnom Penh.',
-    icon: '✨',
-    color: 'bg-ic-violet',
-  },
-  {
-    name: 'Trek Cambodia',
-    desc: 'Randonnées et nature sauvage.',
-    icon: '🥾',
-    color: 'bg-ic-vert',
-  },
-  {
-    name: 'Kampot Diaries',
-    desc: 'La côte sud et ses trésors.',
-    icon: '🌊',
-    color: 'bg-ic-cyan',
-  },
+  { name: 'Sok Travel', descKey: 'crea.d_sok', icon: '🎥', color: 'bg-ic-rose' },
+  { name: 'Khmer Foodie', descKey: 'crea.d_foodie', icon: '🍜', color: 'bg-ic-orange' },
+  { name: 'Angkor Lens', descKey: 'crea.d_angkor', icon: '📷', color: 'bg-ic-bleu' },
+  { name: 'Vanna Lifestyle', descKey: 'crea.d_vanna', icon: '✨', color: 'bg-ic-violet' },
+  { name: 'Trek Cambodia', descKey: 'crea.d_trek', icon: '🥾', color: 'bg-ic-vert' },
+  { name: 'Kampot Diaries', descKey: 'crea.d_kampot', icon: '🌊', color: 'bg-ic-cyan' },
 ];
 
 export default function InfluenceursPage() {
+  const { t } = useLang();
   return (
     <>
     <SectionSubNav basePath="/influenceurs" links={CREATEURS_LINKS} allLabel="Tous" />
@@ -77,19 +44,18 @@ export default function InfluenceursPage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Créateurs
+                {t('nav.creators')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              Ceux qui racontent
+              {t('crea.title_1')}
               <br />
-              <span className="text-ic-or">le Cambodge.</span>
+              <span className="text-ic-or">{t('crea.title_2')}</span>
             </h1>
 
             <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Vidéastes, photographes, blogueurs — découvrez les créateurs qui
-              partagent leur vision du Cambodge.
+              {t('crea.pitch')}
             </p>
 
             <div className="flex flex-wrap gap-3 mb-6">
@@ -97,23 +63,23 @@ export default function InfluenceursPage() {
                 href="/influenceurs/rejoindre"
                 className="inline-flex items-center gap-2 bg-white text-marine font-bold px-5 py-2.5 rounded-full hover:bg-white/90 transition-colors text-sm"
               >
-                Devenir créateur
+                {t('crea.become')}
               </Link>
             </div>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Contenus vérifiés
+                <span className="text-ic-vert">✓</span> {t('crea.badge_verified')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Partenariats possibles
+                <span className="text-ic-vert">✓</span> {t('crea.badge_partners')}
               </span>
             </div>
           </div>
 
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Créateurs en vedette
+              {t('crea.featured')}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -133,7 +99,7 @@ export default function InfluenceursPage() {
                         {c.name}
                       </h3>
                       <p className="text-[10px] text-white/60 leading-relaxed line-clamp-2">
-                        {c.desc}
+                        {t(c.descKey)}
                       </p>
                     </div>
                   </div>

@@ -50,8 +50,8 @@ function SubNavShell({
   basePath, links, allLabel = 'Tout', activeCat, pathname,
 }: Props & { activeCat: string; pathname: string }) {
   const { t } = useLang();
-  // "Tout" par défaut → traduit ; un libellé fourni par l'appelant est gardé.
-  const allText = allLabel === 'Tout' ? t('section.all') : allLabel;
+  // "Tout"/"Tous" par défaut → traduit ; un autre libellé fourni est gardé.
+  const allText = allLabel === 'Tout' || allLabel === 'Tous' ? t('section.all') : allLabel;
   return (
     <div
       className="sticky z-30 bg-gris-fond border-b border-gris-ligne"

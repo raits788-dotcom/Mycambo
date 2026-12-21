@@ -1,52 +1,49 @@
-import Image from 'next/image';
-import type { Metadata } from 'next';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Infos pratiques Cambodge',
-  description:
-    "Quand venir, visa, monnaie, santé, sécurité, internet — tout ce qu'il faut savoir avant de partir au Cambodge.",
-};
+import Image from 'next/image';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const PRATIQUE = [
   {
     icon: '🌤️',
     title: 'Quand venir',
-    desc: 'Saisons, météo, meilleure période.',
+    descKey: 'prt.when_d',
     color: 'bg-ic-orange',
   },
   {
     icon: '📘',
     title: 'Visa',
-    desc: "e-visa, à l'arrivée, extension.",
+    descKey: 'prt.visa_d2',
     color: 'bg-ic-bleu',
   },
   {
     icon: '💵',
     title: 'Monnaie',
-    desc: 'USD + Riel (KHR), taux, retraits.',
+    descKey: 'prt.money_d',
     color: 'bg-ic-vert',
   },
   {
     icon: '🏥',
     title: 'Santé',
-    desc: 'Hôpitaux, vaccins, urgences.',
+    descKey: 'prt.health_d',
     color: 'bg-ic-rose',
   },
   {
     icon: '🛡️',
     title: 'Sécurité',
-    desc: 'Conseils, numéros utiles.',
+    descKey: 'prt.safety_d',
     color: 'bg-ic-violet',
   },
   {
     icon: '📱',
     title: 'Internet & SIM',
-    desc: 'Opérateurs, couverture, wifi.',
+    descKey: 'prt.sim_d',
     color: 'bg-ic-cyan',
   },
 ];
 
 export default function PratiquePage() {
+  const { t } = useLang();
   return (
     <section className="relative text-white overflow-hidden min-h-[calc(100vh-260px)]">
       <Image
@@ -65,34 +62,31 @@ export default function PratiquePage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Pratique
+                {t('dsubnav.practical')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              Bien préparer
+              {t('prt.title1')}
               <br />
-              <span className="text-ic-or">son voyage.</span>
+              <span className="text-ic-or">{t('prt.title2')}</span>
             </h1>
 
-            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Quand venir, visa, monnaie, santé, sécurité — tout ce qu&apos;il
-              faut savoir avant de partir au Cambodge.
-            </p>
+            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">{t('prt.pitch')}</p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Infos à jour
+                <span className="text-ic-vert">✓</span> {t('prt.b1')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Conseils locaux
+                <span className="text-ic-vert">✓</span> {t('prt.b2')}
               </span>
             </div>
           </div>
 
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Infos essentielles
+              {t('prt.explore')}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -112,7 +106,7 @@ export default function PratiquePage() {
                         {p.title}
                       </h3>
                       <p className="text-[10px] text-white/60 leading-relaxed line-clamp-2">
-                        {p.desc}
+                        {t(p.descKey)}
                       </p>
                     </div>
                   </div>

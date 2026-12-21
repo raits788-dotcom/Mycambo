@@ -1,70 +1,66 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Régions du Cambodge',
-  description:
-    'Siem Reap, Phnom Penh, Kampot, Kep, Battambang, Ratanakiri… Découvrez chaque province du Cambodge.',
-};
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const REGIONS = [
   {
-    name: 'Siem Reap',
+    name: 'Siem Reap', descKey: 'reg.siem_reap',
     icon: '🏛️',
     color: 'bg-ic-bleu',
     desc: 'Angkor, temples, marché artisanal.',
   },
   {
-    name: 'Phnom Penh',
+    name: 'Phnom Penh', descKey: 'reg.phnom_penh',
     icon: '🏙️',
     color: 'bg-ic-violet',
     desc: 'Capitale, palais royal, musées.',
   },
   {
-    name: 'Kampot',
+    name: 'Kampot', descKey: 'reg.kampot',
     icon: '🌿',
     color: 'bg-ic-vert',
     desc: 'Poivre, rivière, charme colonial.',
   },
   {
-    name: 'Kep',
+    name: 'Kep', descKey: 'reg.kep',
     icon: '🦀',
     color: 'bg-ic-rose',
     desc: 'Marché aux crabes, plages calmes.',
   },
   {
-    name: 'Battambang',
+    name: 'Battambang', descKey: 'reg.battambang',
     icon: '🚂',
     color: 'bg-ic-orange',
     desc: 'Bamboo train, campagne, arts.',
   },
   {
-    name: 'Sihanoukville',
+    name: 'Sihanoukville', descKey: 'reg.sihanoukville',
     icon: '🏖️',
     color: 'bg-ic-cyan',
     desc: 'Plages, îles, vie nocturne.',
   },
   {
-    name: 'Koh Rong',
+    name: 'Koh Rong', descKey: 'reg.koh_rong',
     icon: '🏝️',
     color: 'bg-ic-bleu',
     desc: 'Île paradisiaque, sable blanc.',
   },
   {
-    name: 'Ratanakiri',
+    name: 'Ratanakiri', descKey: 'reg.ratanakiri',
     icon: '🌳',
     color: 'bg-ic-vert',
     desc: 'Nature, trek, minorités ethniques.',
   },
   {
-    name: 'Mondulkiri',
+    name: 'Mondulkiri', descKey: 'reg.mondulkiri',
     icon: '🐘',
     color: 'bg-ic-orange',
     desc: 'Cascades, éléphants, forêt.',
   },
   {
-    name: 'Kratie',
+    name: 'Kratie', descKey: 'reg.kratie',
     icon: '🐬',
     color: 'bg-ic-cyan',
     desc: 'Dauphins du Mékong, nature.',
@@ -72,6 +68,7 @@ const REGIONS = [
 ];
 
 export default function RegionsPage() {
+  const { t } = useLang();
   return (
     <section className="relative text-white overflow-hidden min-h-[calc(100vh-260px)]">
       <Image
@@ -91,27 +88,26 @@ export default function RegionsPage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Régions
+                {t('dsubnav.regions')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              25 provinces,
+              {t('reg.title_1')}
               <br />
-              <span className="text-ic-or">25 visages.</span>
+              <span className="text-ic-or">{t('reg.title_2')}</span>
             </h1>
 
             <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Des temples d&apos;Angkor aux plages de Koh Rong, des rizières aux
-              forêts du Ratanakiri, chaque région raconte un Cambodge différent.
+              {t('reg.pitch')}
             </p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Cartes & guides
+                <span className="text-ic-vert">✓</span> {t('reg.badge_maps')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Adresses locales
+                <span className="text-ic-vert">✓</span> {t('reg.badge_local')}
               </span>
             </div>
           </div>
@@ -119,7 +115,7 @@ export default function RegionsPage() {
           {/* Grille des régions */}
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Explorer par province
+              {t('reg.explore')}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -140,7 +136,7 @@ export default function RegionsPage() {
                         {r.name}
                       </h3>
                       <p className="text-[10px] text-white/60 leading-relaxed line-clamp-2">
-                        {r.desc}
+                        {t(r.descKey)}
                       </p>
                     </div>
                   </div>

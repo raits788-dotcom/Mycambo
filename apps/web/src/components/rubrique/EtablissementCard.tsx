@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Star } from 'lucide-react';
 import { LevelBadge, SubLabels } from '@/components/ui/LevelBadge';
+import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 
 interface Props {
   etablissement: {
@@ -23,6 +25,7 @@ interface Props {
 }
 
 export default function EtablissementCard({ etablissement: e }: Props) {
+  const { t, lang } = useLang();
   return (
     <Link
       href={`/commerce/${e.slug}`}
@@ -40,7 +43,7 @@ export default function EtablissementCard({ etablissement: e }: Props) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gris-doux text-xs">
-            Pas de photo
+            {t('card.no_photo')}
           </div>
         )}
 
@@ -54,7 +57,7 @@ export default function EtablissementCard({ etablissement: e }: Props) {
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           {e.typeLabel && (
             <span className="text-[10px] font-bold text-marine uppercase tracking-wider">
-              {e.typeLabel}
+              {translateCategory(e.category, e.typeLabel, lang)}
             </span>
           )}
         </div>

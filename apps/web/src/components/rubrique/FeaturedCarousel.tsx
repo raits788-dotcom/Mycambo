@@ -7,6 +7,8 @@ import { Star, MapPin, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 import { LevelBadge, SubLabels } from '@/components/ui/LevelBadge';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 
 interface FeaturedCarouselProps {
   type: string;
@@ -17,6 +19,7 @@ interface FeaturedCarouselProps {
 const ROTATION_MS = 5000;
 
 export default function FeaturedCarousel({ type, childSlugs }: FeaturedCarouselProps) {
+  const { lang } = useLang();
   const [items, setItems] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -69,6 +72,7 @@ export default function FeaturedCarousel({ type, childSlugs }: FeaturedCarouselP
         city: b.city,
         image: b.photos?.[0],
         categoryName: b.categories?.name,
+        categorySlug: b.categories?.slug,
         level: b.tenants?.verification_level || 'inscrit',
         labels: labelsByTenant[b.tenant_id] || [],
       }));
@@ -160,7 +164,7 @@ export default function FeaturedCarousel({ type, childSlugs }: FeaturedCarouselP
 
               {e.categoryName && (
                 <span className="absolute top-3 right-3 bg-white/95 text-marine text-[9px] font-extrabold uppercase tracking-normal px-2.5 py-1.5 rounded-full shadow-md whitespace-nowrap">
-                  {e.categoryName}
+                  {translateCategory(e.categorySlug, e.categoryName, lang)}
                 </span>
               )}
             </div>

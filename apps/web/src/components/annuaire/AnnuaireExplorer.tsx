@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Search } from 'lucide-react';
 import { getCities, type City } from '@/lib/cities';
 import { useLang } from '@/lib/i18n/LanguageContext';
+import { translateCategory } from '@/lib/i18n/categoryNames';
 
 // Niveaux de vérification (filtre générique). tKey = clé de traduction.
 const LEVELS = [
@@ -39,7 +40,7 @@ const FAMILIES = [
 ];
 
 export default function AnnuaireExplorer() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [items, setItems] = useState<Estab[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -199,7 +200,7 @@ export default function AnnuaireExplorer() {
           <section key={g.slug} className="mb-8">
             <div className="flex items-center gap-2.5 mb-3">
               <span className="w-7 h-7 rounded-lg bg-gris-fond flex items-center justify-center text-base">{g.icon}</span>
-              <h2 className="text-base font-extrabold text-marine">{g.label}</h2>
+              <h2 className="text-base font-extrabold text-marine">{translateCategory(g.slug, g.label, lang)}</h2>
               <span className="text-[11px] text-gris-doux font-bold bg-gris-fond border border-gris-ligne rounded-full px-2.5 py-0.5">
                 {g.list.length}
               </span>
@@ -224,7 +225,7 @@ export default function AnnuaireExplorer() {
                     )}
                     <div className="text-[10.5px] text-gris-doux flex gap-2 mt-0.5">
                       {e.city && <span>📍 {e.city}</span>}
-                      {e.categoryName && <span>{e.categoryIcon || ''} {e.categoryName}</span>}
+                      {e.categoryName && <span>{e.categoryIcon || ''} {translateCategory(e.categorySlug, e.categoryName, lang)}</span>}
                     </div>
                   </div>
                   <span className="text-gris-doux text-lg flex-shrink-0">›</span>
