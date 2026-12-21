@@ -1,10 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ScrollText, Loader2, LogIn, Activity, Search, Monitor, Smartphone, Tablet, CheckCircle2, XCircle } from 'lucide-react';
-import { getLoginLogs, getPartnerActivity } from '@/lib/services';
+import { useEffect, useState, Fragment } from 'react';
+import { ScrollText, Loader2, LogIn, Activity, Search, Monitor, Smartphone, Tablet, CheckCircle2, XCircle, Send, ChevronDown } from 'lucide-react';
+import { getLoginLogs, getPartnerActivity, getBulkActionLogs } from '@/lib/services';
 
-type TabId = 'connexions' | 'activite';
+type TabId = 'connexions' | 'activite' | 'envois';
+
+const BULK_LABELS: Record<string, string> = {
+  bulk_send_access: 'Envoi d’accès en masse (Tenants)',
+  bulk_remind_verification: 'Relance vérifications en masse',
+};
 
 function formatDate(v: string | null): string {
   if (!v) return '—';
@@ -37,6 +42,8 @@ export default function LogsPage() {
   const [tab, setTab] = useState<TabId>('connexions');
   const [logins, setLogins] = useState<any[]>([]);
   const [activity, setActivity] = useState<any[]>([]);
+  const [bulks, setBulks] = useState<any[]>([]);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [onlyFailed, setOnlyFailed] = useState(false);
@@ -45,11 +52,20 @@ export default function LogsPage() {
     setLoading(true);
     if (tab === 'connexions') {
       setLogins(await getLoginLogs({ search, onlyFailed }));
-    } else {
+    } else if (tab === 'activite') {
       setActivity(await getPartnerActivity({ search }));
+    } else {
+      setBulks(await getBulkActionLogs());
     }
     setLoading(false);
   };
+
+  const toggleRow = (id: string) =>
+    setExpanded((prev) => {
+      const n = new Set(prev);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
 
   useEffect(() => {
     const t = setTimeout(reload, 250);
@@ -64,7 +80,7 @@ export default function LogsPage() {
         <h1 className="text-2xl font-extrabold text-marine">Logs &amp; audit</h1>
       </div>
       <p className="text-sm text-gris-texte mb-6">
-        Traçabilité des connexions et de l&apos;activité des partenaires.
+        Traçabilité des connexions, de l&apos;activité des partenaires et des envois en masse.
       </p>
 
       {/* Onglets */}
@@ -83,9 +99,17 @@ export default function LogsPage() {
         >
           <Activity size={13} /> Activité partenaires
         </button>
+        <button
+          onClick={() => setTab('envois')}
+          className={'inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full transition-colors ' +
+            (tab === 'envois' ? 'bg-marine text-white' : 'bg-white border border-gris-ligne text-gris-texte hover:border-marine')}
+        >
+          <Send size={13} /> Envois en masse
+        </button>
       </div>
 
-      {/* Filtres */}
+      {/* Filtres (pas sur l'onglet envois) */}
+      {tab !== 'envois' && (
       <div className="flex items-center gap-3 mb-4 flex-wrap">
         <div className="relative flex-1 min-w-[220px]">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gris-doux" />
@@ -103,6 +127,7 @@ export default function LogsPage() {
           </label>
         )}
       </div>
+      )}
 
       <div className="bg-white rounded-xl border border-gris-ligne overflow-hidden">
         {loading ? (
@@ -140,9 +165,10 @@ export default function LogsPage() {
               </tbody>
             </table>
           )
-        ) : activity.length === 0 ? (
-          <Empty text="Aucune activité partenaire enregistrée." />
-        ) : (
+        ) : tab === 'activite' ? (
+          activity.length === 0 ? (
+            <Empty text="Aucune activité partenaire enregistrée." />
+          ) : (
           <table className="w-full text-sm">
             <thead className="bg-gris-fond text-gris-texte text-xs uppercase">
               <tr>
@@ -164,6 +190,67 @@ export default function LogsPage() {
                   <td className="px-4 py-3 text-gris-texte">{formatDate(a.created_at)}</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+          )
+        ) : bulks.length === 0 ? (
+          <Empty text="Aucun envoi en masse enregistré." />
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-gris-fond text-gris-texte text-xs uppercase">
+              <tr>
+                <th className="text-left px-4 py-3 font-bold">Opération</th>
+                <th className="text-left px-3 py-3 font-bold">Résultat</th>
+                <th className="text-left px-4 py-3 font-bold">Date</th>
+                <th className="px-3 py-3"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gris-ligne">
+              {bulks.map((b) => {
+                const c = b.changes || {};
+                const failures: any[] = Array.isArray(c.failures) ? c.failures : [];
+                const hasFail = (c.failed ?? 0) > 0;
+                const open = expanded.has(b.id);
+                return (
+                  <Fragment key={b.id}>
+                    <tr
+                      className={'hover:bg-gris-fond/50 ' + (hasFail ? 'cursor-pointer' : '')}
+                      onClick={() => hasFail && toggleRow(b.id)}
+                    >
+                      <td className="px-4 py-3 font-bold text-marine">{BULK_LABELS[b.action] || b.action}</td>
+                      <td className="px-3 py-3">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-green-700">
+                          <CheckCircle2 size={13} /> {c.ok ?? 0}/{c.total ?? 0}
+                        </span>
+                        {hasFail && (
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-red-600 ml-2">
+                            <XCircle size={13} /> {c.failed} échec{c.failed > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-gris-texte">{formatDate(b.created_at)}</td>
+                      <td className="px-3 py-3 text-right">
+                        {hasFail && <ChevronDown size={15} className={'text-gris-doux transition-transform ' + (open ? 'rotate-180' : '')} />}
+                      </td>
+                    </tr>
+                    {open && hasFail && (
+                      <tr className="bg-red-50/40">
+                        <td colSpan={4} className="px-6 py-3">
+                          <p className="text-xs font-bold text-red-700 mb-2">Destinataires en échec :</p>
+                          <ul className="space-y-1">
+                            {failures.map((f, i) => (
+                              <li key={i} className="text-xs text-gris-texte flex items-center gap-2">
+                                <span className="font-mono text-marine">{f.email}</span>
+                                <span className="text-red-600">— {f.error}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         )}
