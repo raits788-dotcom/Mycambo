@@ -1,73 +1,70 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Activités au Cambodge',
-  description:
-    'Temples, trek, plage, croisière, cuisine, yoga, spectacles apsara… Toutes les activités à vivre au Cambodge.',
-};
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const ACTIVITES = [
   {
     icon: '🏛️',
     title: 'Temples',
-    desc: 'Angkor, Bayon, Ta Prohm.',
+    descKey: 'act.temples_d',
     color: 'bg-ic-violet',
     href: '/rubrique/activite',
   },
   {
     icon: '🥾',
     title: 'Nature',
-    desc: 'Trek, cascades, jungle.',
+    descKey: 'act.nature_d',
     color: 'bg-ic-vert',
     href: '/rubrique/activite',
   },
   {
     icon: '🏖️',
     title: 'Plage',
-    desc: 'Koh Rong, Kep, Otres.',
+    descKey: 'act.beach_d',
     color: 'bg-ic-cyan',
     href: '/rubrique/activite',
   },
   {
     icon: '🚤',
     title: 'Croisière',
-    desc: 'Tonlé Sap, Mékong.',
+    descKey: 'act.cruise_d',
     color: 'bg-ic-bleu',
     href: '/rubrique/activite',
   },
   {
     icon: '🍳',
     title: 'Cuisine',
-    desc: 'Cours, marchés, dégustations.',
+    descKey: 'act.food_d',
     color: 'bg-ic-orange',
     href: '/rubrique/restaurant',
   },
   {
     icon: '🧘',
     title: 'Bien-être',
-    desc: 'Yoga, massage khmer, méditation.',
+    descKey: 'act.well_d',
     color: 'bg-ic-rose',
     href: '/rubrique/bien-etre',
   },
   {
     icon: '🎭',
     title: 'Culture',
-    desc: 'Spectacles apsara, ateliers.',
+    descKey: 'act.culture_d',
     color: 'bg-ic-or',
     href: '/rubrique/activite',
   },
   {
     icon: '🛶',
     title: 'Aventure',
-    desc: 'Kayak, VTT, tyrolienne.',
+    descKey: 'act.adv_d',
     color: 'bg-ic-vert',
     href: '/rubrique/activite',
   },
 ];
 
 export default function ActivitesPage() {
+  const { t } = useLang();
   return (
     <section className="relative text-white overflow-hidden min-h-[calc(100vh-260px)]">
       <Image
@@ -86,34 +83,31 @@ export default function ActivitesPage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Activités
+                {t('dsubnav.activities')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              Que faire
+              {t('act.title1')}
               <br />
-              <span className="text-ic-or">au Cambodge ?</span>
+              <span className="text-ic-or">{t('act.title2')}</span>
             </h1>
 
-            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Des temples d&apos;Angkor aux plages de Koh Rong, en passant par
-              les treks du Ratanakiri — voici les expériences à ne pas manquer.
-            </p>
+            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">{t('act.pitch')}</p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Activités vérifiées
+                <span className="text-ic-vert">✓</span> {t('act.b1')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Tous budgets
+                <span className="text-ic-vert">✓</span> {t('act.b2')}
               </span>
             </div>
           </div>
 
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Explorer par type
+              {t('act.explore')}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -134,7 +128,7 @@ export default function ActivitesPage() {
                         {a.title}
                       </h3>
                       <p className="text-[10px] text-white/60 leading-relaxed line-clamp-2">
-                        {a.desc}
+                        {t(a.descKey)}
                       </p>
                     </div>
                   </div>

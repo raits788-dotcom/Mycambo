@@ -1,52 +1,49 @@
-import Image from 'next/image';
-import type { Metadata } from 'next';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Se déplacer au Cambodge',
-  description:
-    'Avion, bus, train, tuk-tuk, bateau, location : comment se déplacer au Cambodge.',
-};
+import Image from 'next/image';
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const TRANSPORTS = [
   {
     icon: '✈️',
     title: 'Avion',
-    desc: 'Phnom Penh, Siem Reap, Sihanoukville.',
+    descKey: 'trs.plane_d',
     color: 'bg-ic-bleu',
   },
   {
     icon: '🚌',
     title: 'Bus',
-    desc: 'Compagnies confortables, réservation.',
+    descKey: 'trs.bus_d',
     color: 'bg-ic-orange',
   },
   {
     icon: '🚆',
     title: 'Train',
-    desc: 'Lignes rénovées, lent mais pittoresque.',
+    descKey: 'trs.train_d',
     color: 'bg-ic-vert',
   },
   {
     icon: '🛺',
     title: 'Tuk-tuk',
-    desc: 'Prix, négociation, applications.',
+    descKey: 'trs.tuktuk_d',
     color: 'bg-ic-rose',
   },
   {
     icon: '🚤',
     title: 'Bateau',
-    desc: 'Tonlé Sap, Mékong, îles.',
+    descKey: 'trs.boat_d',
     color: 'bg-ic-cyan',
   },
   {
     icon: '🛵',
     title: 'Location',
-    desc: 'Scooter, voiture avec chauffeur.',
+    descKey: 'trs.rent_d',
     color: 'bg-ic-violet',
   },
 ];
 
 export default function TransportsPage() {
+  const { t } = useLang();
   return (
     <section className="relative text-white overflow-hidden min-h-[calc(100vh-260px)]">
       <Image
@@ -65,54 +62,51 @@ export default function TransportsPage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Transports
+                {t('dsubnav.transports')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              Se déplacer
+              {t('trs.title1')}
               <br />
-              <span className="text-ic-or">facilement.</span>
+              <span className="text-ic-or">{t('trs.title2')}</span>
             </h1>
 
-            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Avion, bus, train, tuk-tuk, bateau — découvrez tous les moyens de
-              parcourir le Cambodge, avec prix et conseils pratiques.
-            </p>
+            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">{t('trs.pitch')}</p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Prix indicatifs
+                <span className="text-ic-vert">✓</span> {t('trs.b1')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Conseils locaux
+                <span className="text-ic-vert">✓</span> {t('trs.b2')}
               </span>
             </div>
           </div>
 
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Moyens de transport
+              {t('trs.explore')}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {TRANSPORTS.map((t) => (
+              {TRANSPORTS.map((tr) => (
                 <div
-                  key={t.title}
+                  key={tr.title}
                   className="bg-white/10 backdrop-blur-md border border-white/15 rounded-lg p-3.5 hover:bg-white/15 transition-all"
                 >
                   <div className="flex items-start gap-3">
                     <div
-                      className={`w-9 h-9 rounded-md ${t.color} flex items-center justify-center text-base flex-shrink-0`}
+                      className={`w-9 h-9 rounded-md ${tr.color} flex items-center justify-center text-base flex-shrink-0`}
                     >
-                      <span>{t.icon}</span>
+                      <span>{tr.icon}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-extrabold text-white text-sm mb-0.5">
-                        {t.title}
+                        {tr.title}
                       </h3>
                       <p className="text-[10px] text-white/60 leading-relaxed line-clamp-2">
-                        {t.desc}
+                        {t(tr.descKey)}
                       </p>
                     </div>
                   </div>

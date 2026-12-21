@@ -1,53 +1,50 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Gastronomie khmère',
-  description:
-    'Amok, Lok Lak, Kuy Teav, poivre de Kampot… Découvrez la cuisine khmère et où la déguster.',
-};
+import { useLang } from '@/lib/i18n/LanguageContext';
 
 const PLATS = [
   {
     icon: '🥘',
     title: 'Amok',
-    desc: 'Curry khmère à la noix de coco.',
+    descKey: 'gas.amok_d',
     color: 'bg-ic-orange',
   },
   {
     icon: '🥩',
     title: 'Lok Lak',
-    desc: 'Bœuf sauté, sauce poivre citron.',
+    descKey: 'gas.loklak_d',
     color: 'bg-ic-rose',
   },
   {
     icon: '🍜',
     title: 'Kuy Teav',
-    desc: 'Soupe de nouilles du matin.',
+    descKey: 'gas.kuyteav_d',
     color: 'bg-ic-bleu',
   },
   {
     icon: '🍚',
     title: 'Bai Sach Chrouk',
-    desc: 'Porc grillé sur riz, petit-déj.',
+    descKey: 'gas.bai_d',
     color: 'bg-ic-violet',
   },
   {
     icon: '🐟',
     title: 'Prahok',
-    desc: 'Pâte de poisson fermentée.',
+    descKey: 'gas.prahok_d',
     color: 'bg-ic-cyan',
   },
   {
     icon: '🌶️',
     title: 'Poivre de Kampot',
-    desc: "L'or noir du Cambodge.",
+    descKey: 'gas.pepper_d2',
     color: 'bg-ic-vert',
   },
 ];
 
 export default function GastronomiePage() {
+  const { t } = useLang();
   return (
     <section className="relative text-white overflow-hidden min-h-[calc(100vh-260px)]">
       <Image
@@ -66,34 +63,31 @@ export default function GastronomiePage() {
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/40" />
               <span className="text-[10px] uppercase tracking-[0.3em] text-white/70 font-bold">
-                Gastronomie
+                {t('dsubnav.gastronomy')}
               </span>
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.08] mb-4">
-              Saveurs
+              {t('gas.title1')}
               <br />
-              <span className="text-ic-or">khmères.</span>
+              <span className="text-ic-or">{t('gas.title2')}</span>
             </h1>
 
-            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">
-              Amok, Lok Lak, Kuy Teav — la cuisine cambodgienne marie épices,
-              herbes fraîches et produits du Mékong.
-            </p>
+            <p className="text-sm md:text-base text-white/85 leading-relaxed mb-6 max-w-md">{t('gas.pitch')}</p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Recettes authentiques
+                <span className="text-ic-vert">✓</span> {t('gas.b1')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-ic-vert">✓</span> Adresses locales
+                <span className="text-ic-vert">✓</span> {t('gas.b2')}
               </span>
             </div>
           </div>
 
           <div>
             <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold mb-3">
-              Plats emblématiques
+              {t('gas.explore')}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -114,7 +108,7 @@ export default function GastronomiePage() {
                         {p.title}
                       </h3>
                       <p className="text-[10px] text-white/60 leading-relaxed line-clamp-2">
-                        {p.desc}
+                        {t(p.descKey)}
                       </p>
                     </div>
                   </div>
