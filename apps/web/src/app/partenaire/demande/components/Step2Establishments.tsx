@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, MapPin, Globe } from 'lucide-react';
+import { Plus, Trash2, MapPin, Globe, Star } from 'lucide-react';
 import type { WizardData, DemandeEstablishment } from '../page';
 import { getCategoryTree, type CategoryFamily } from '@/lib/categories';
 import { getCities, type City } from '@/lib/cities';
@@ -20,6 +20,14 @@ const EMPTY: DemandeEstablishment = {
 };
 
 const MAX_SUBCATS = 3; // 1 principale + jusqu'à 2 secondaires
+
+function Badge({ required, label }: { required: boolean; label: string }) {
+  return required ? (
+    <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-white bg-orange-500 px-2 py-0.5 rounded-full uppercase tracking-wide">● {label}</span>
+  ) : (
+    <span className="text-[9px] font-extrabold text-gris-texte bg-gris-fond border border-gris-ligne px-2 py-0.5 rounded-full uppercase tracking-wide">{label}</span>
+  );
+}
 
 export default function Step2Establishments({ data, updateData }: Props) {
   const { t } = useWizardLang();
@@ -114,6 +122,17 @@ export default function Step2Establishments({ data, updateData }: Props) {
         </p>
       </div>
 
+      <div className="bg-[#F0F6FF] border border-[#D6E4FB] rounded-xl p-3 flex items-start gap-2.5 text-xs text-marine">
+        <span className="text-base leading-none">😊</span>
+        <span>
+          <b>{t.s1_legend_1}</b>{t.s1_legend_2}
+          <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold text-white bg-orange-500 px-1.5 py-0.5 rounded-full uppercase align-middle">● {t.badge_required}</span>
+          {t.s1_legend_3}
+          <span className="text-[9px] font-extrabold text-gris-texte bg-white border border-gris-ligne px-1.5 py-0.5 rounded-full uppercase align-middle">{t.badge_optional}</span>
+          {t.s1_legend_4}
+        </span>
+      </div>
+
       <div className="space-y-4">
         {data.establishments.map((est, index) => {
           const family = tree.find((f) => f.slug === est.family_slug);
@@ -136,8 +155,8 @@ export default function Step2Establishments({ data, updateData }: Props) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_name_label}</label>
+                <div className="md:col-span-2 pl-3 border-l-[3px] border-orange-500">
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_name_label.replace(' *', '')} <Badge required label={t.badge_required} /></label>
                   <input
                     type="text"
                     value={est.name}
@@ -147,23 +166,29 @@ export default function Step2Establishments({ data, updateData }: Props) {
                   />
                 </div>
 
-                {/* Catégorie en 2 niveaux */}
-                <div>
-                  <label className="block text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_family_label}</label>
-                  <select
-                    value={est.family_slug}
-                    onChange={(e) => onFamily(index, e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
-                  >
-                    <option value="">{t.s2_choose}</option>
-                    {tree.map((f) => (
-                      <option key={f.id} value={f.slug}>{f.icon ? f.icon + ' ' : ''}{f.name}</option>
-                    ))}
-                  </select>
+                {/* Type d'établissement en boutons (plus visuel qu'un menu) */}
+                <div className="md:col-span-2 pl-3 border-l-[3px] border-orange-500">
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-gris-texte uppercase mb-1.5">{t.s2_family_label.replace(' *', '')} <Badge required label={t.badge_required} /></label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {tree.map((f) => {
+                      const on = est.family_slug === f.slug;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => onFamily(index, f.slug)}
+                          className={'p-2.5 rounded-xl border-2 text-center transition-all ' + (on ? 'border-marine bg-marine/5' : 'border-gris-ligne bg-white hover:border-marine/50')}
+                        >
+                          {f.icon && <span className="block text-xl mb-0.5">{f.icon}</span>}
+                          <span className={'block text-[11px] font-bold ' + (on ? 'text-marine' : 'text-gris-texte')}>{f.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 pl-3 border-l-[3px] border-orange-500">
                   <label className="flex items-center justify-between text-[10px] font-bold text-gris-texte uppercase mb-1.5">
-                    <span>{t.s2_subcat_label}</span>
+                    <span className="flex items-center gap-2">{t.s2_subcat_label.replace(' *', '')} <Badge required label={t.badge_required} /></span>
                     {family && (
                       <span className="text-gris-doux normal-case font-semibold">
                         {((est.category_id ? 1 : 0) + (est.secondary_category_ids?.length || 0))} / {MAX_SUBCATS} max
@@ -198,8 +223,7 @@ export default function Step2Establishments({ data, updateData }: Props) {
                                   : 'bg-white text-gris-texte border-gris-ligne hover:border-marine')
                               }
                             >
-                              {c.icon ? c.icon + ' ' : ''}{c.name}
-                              {isPrimary && <span className="ml-1 text-[9px] opacity-80">• principale</span>}
+                              {isPrimary && <Star size={10} className="inline mr-1 -mt-0.5 fill-current" />}{c.icon ? c.icon + ' ' : ''}{c.name}
                             </button>
                           );
                         })}
@@ -211,8 +235,8 @@ export default function Step2Establishments({ data, updateData }: Props) {
                   )}
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_city_label}</label>
+                <div className="pl-3 border-l-[3px] border-orange-500">
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_city_label.replace(' *', '')} <Badge required label={t.badge_required} /></label>
                   {(() => {
                     // La ville est stockée en texte (est.city). On propose la liste
                     // des villes connues + "Autre" pour une saisie libre. On est en
@@ -260,8 +284,8 @@ export default function Step2Establishments({ data, updateData }: Props) {
                     );
                   })()}
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_address_label}</label>
+                <div className="pl-3 border-l-[3px] border-orange-500">
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-gris-texte uppercase mb-1">{t.s2_address_label.replace(' *', '')} <Badge required label={t.badge_required} /></label>
                   <input
                     type="text"
                     value={est.address}
@@ -273,8 +297,8 @@ export default function Step2Establishments({ data, updateData }: Props) {
 
                 {/* Présence en ligne par établissement */}
                 <div className="md:col-span-2 pt-2 border-t border-gris-ligne">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-gris-texte uppercase mb-2">
-                    <Globe size={11} /> {t.s2_online_label}
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-gris-texte uppercase mb-2">
+                    <Globe size={11} /> {t.s2_online_label.replace(' (optionnel)', '').replace(' (optional)', '')} <Badge required={false} label={t.badge_optional} />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     <input

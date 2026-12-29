@@ -8,7 +8,6 @@ import Step1Company from './components/Step1Company';
 import Step2Establishments from './components/Step2Establishments';
 import Step3Details from './components/Step3Details';
 import Step3Photos from './components/Step3Photos';
-import Step4Motivation from './components/Step4Motivation';
 import Step5Verification from './components/Step5Verification';
 import LangSelector from './components/LangSelector';
 import { WizardLangProvider, useWizardLang } from './WizardLangContext';
@@ -45,22 +44,26 @@ export interface WizardData {
   registration_number: string;
   legal_representative_name: string;
   legal_representative_phone: string;
-  email: string;
+  email: string;              // désormais OPTIONNEL (beaucoup de commerces n'en ont pas)
   phone: string;
+  // Réseau de contact préféré (Telegram, Facebook, WhatsApp…) — remplace l'email
+  // comme canal principal. Prépare la future liaison Telegram.
+  preferred_channel: string;  // 'telegram' | 'facebook' | 'whatsapp' | 'instagram' | 'wechat' | 'phone'
+  channel_handle: string;     // identifiant sur ce réseau (@pseudo)
 
   // Étape 2 — SES ÉTABLISSEMENTS (catégorie par établissement)
   establishments: DemandeEstablishment[];
 
-  // Étape 3
+  // Étape 3 (ex-4) — PHOTOS
   photo_exterior_url: string;
   photo_interior_url: string;
   photo_representative_id_url: string;
 
-  // Étape 4
-  motivation: string;
+  // Étape 4 (ex-5 Motivation SUPPRIMÉE) — on garde how_found_us (1 clic)
   how_found_us: string;
 
-  // Étape 5
+  // Étape 5 (ex-6) — VÉRIFICATION
+  contact_method: string;     // sans email : 'telegram' | 'phone' (comment confirmer)
   accepts_terms: boolean;
   email_verified: boolean;
 }
@@ -81,12 +84,14 @@ const INITIAL_DATA: WizardData = {
   legal_representative_phone: '',
   email: '',
   phone: '',
+  preferred_channel: '',
+  channel_handle: '',
   establishments: [{ ...EMPTY_ESTABLISHMENT }],
   photo_exterior_url: '',
   photo_interior_url: '',
   photo_representative_id_url: '',
-  motivation: '',
   how_found_us: '',
+  contact_method: 'telegram',
   accepts_terms: false,
   email_verified: false,
 };
@@ -106,43 +111,51 @@ function WizardInner() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const TOTAL_STEPS = 6;
+  const TOTAL_STEPS = 5;
 
   const updateData = (updates: Partial<WizardData>) => {
     setData((prev) => ({ ...prev, ...updates }));
   };
 
+  // Seuls company + ngo exigent un N° d'enregistrement (les 4 cartes présentées
+  // regroupent les autres types sous "pas de numéro").
+  const requiresRegistration = (st: string) => st === 'company' || st === 'ngo';
+
   const canGoNext = (): boolean => {
     if (step === 1) {
-      // N° d'enregistrement requis uniquement pour company + ngo
-      const requiresReg = data.structure_type === 'company' || data.structure_type === 'ngo';
+      const requiresReg = requiresRegistration(data.structure_type);
       return !!(
         data.structure_type &&
         data.legal_name &&
         (!requiresReg || data.registration_number) &&
         data.legal_representative_name &&
         data.legal_representative_phone &&
-        data.email
+        data.preferred_channel      // réseau préféré obligatoire ; email devenu optionnel
       );
     }
     if (step === 2) {
-      // Chaque établissement : nom + famille + sous-catégorie + ville.
+      // Chaque établissement : nom + famille + sous-catégorie + ville + adresse.
       return data.establishments.every(
-        (e) => e.name && e.family_slug && e.category_id && e.city
+        (e) => e.name && e.family_slug && e.category_id && e.city && e.address
       );
     }
     if (step === 3) {
-      // Détails : tout optionnel -> toujours franchissable.
-      return true;
+      // Détails : horaires désormais obligatoires (le reste optionnel).
+      return data.establishments.every((e) => {
+        const h = e.hours;
+        if (typeof h === 'string') return h.trim().length > 0;
+        return !!h; // StructuredHours renseigné
+      });
     }
     if (step === 4) {
+      // Photos ext + int obligatoires (preuve d'existence) ; ID optionnelle.
       return !!(data.photo_exterior_url && data.photo_interior_url);
     }
     if (step === 5) {
-      return data.motivation.length >= 50;
-    }
-    if (step === 6) {
-      return data.accepts_terms && data.email_verified;
+      // Vérification : CGU obligatoires. Email vérifié requis SEULEMENT si un
+      // email a été fourni ; sinon la confirmation passe par le réseau/téléphone.
+      const emailOk = !data.email || data.email_verified;
+      return data.accepts_terms && emailOk;
     }
     return false;
   };
@@ -202,9 +215,19 @@ function WizardInner() {
       // category_id, ville, adresse, réseaux) et sert à l'Edge Function.
       const first = data.establishments[0] || ({} as DemandeEstablishment);
 
+      // NOTE (Lot 2) : preferred_channel / channel_handle / contact_method sont
+      // collectés ici mais seront persistés quand la migration Telegram ajoutera
+      // les colonnes correspondantes. Pour l'instant on les joint au jsonb du 1er
+      // établissement afin de ne pas les perdre, sans changer la signature RPC.
+      const establishmentsWithContact = data.establishments.map((e, i) =>
+        i === 0
+          ? { ...e, _preferred_channel: data.preferred_channel, _channel_handle: data.channel_handle, _contact_method: data.contact_method }
+          : e
+      );
+
       const { data: requestId, error } = await supabase.rpc('submit_partner_request', {
         p_company_name: data.legal_name,
-        p_email: data.email,
+        p_email: data.email || null,
         p_phone: data.phone || data.legal_representative_phone,
         p_city: first.city || null,
         p_category: first.category || null,
@@ -216,14 +239,16 @@ function WizardInner() {
         p_legal_representative_phone: data.legal_representative_phone,
         p_establishment_type: first.category || null,
         p_establishment_count: data.establishments.length,
-        p_establishments: data.establishments,
+        p_establishments: establishmentsWithContact,
         p_website_url: first.website_url || null,
         p_facebook_url: first.facebook_url || null,
         p_google_maps_url: first.google_maps_url || null,
         p_photo_exterior_url: data.photo_exterior_url,
         p_photo_interior_url: data.photo_interior_url,
         p_photo_representative_id_url: data.photo_representative_id_url || null,
-        p_motivation: data.motivation,
+        // Motivation supprimée du parcours : on envoie une chaîne vide pour
+        // rester compatible avec la signature RPC existante.
+        p_motivation: '',
         p_how_found_us: data.how_found_us || null,
         p_accepts_terms: data.accepts_terms,
       });
@@ -313,8 +338,7 @@ function WizardInner() {
           {step === 2 && <Step2Establishments data={data} updateData={updateData} />}
           {step === 3 && <Step3Details data={data} updateData={updateData} />}
           {step === 4 && <Step3Photos data={data} updateData={updateData} />}
-          {step === 5 && <Step4Motivation data={data} updateData={updateData} />}
-          {step === 6 && <Step5Verification data={data} updateData={updateData} />}
+          {step === 5 && <Step5Verification data={data} updateData={updateData} />}
         </div>
 
         {/* Navigation */}
