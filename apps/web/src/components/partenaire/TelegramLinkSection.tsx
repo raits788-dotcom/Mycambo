@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Send, Check, Loader2, Unlink } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
+import { isImpersonatingNow, impersonateAction } from '@/lib/impersonate-action';
 
 // ============================================================================
 // TelegramLinkSection — lier / délier Telegram depuis l'espace partenaire (Lot 4)
@@ -48,37 +49,48 @@ export default function TelegramLinkSection({ tenantId, telegramUsername, linked
       setError('');
       setBusy(true);
       try {
-        const { data: { session } } = await supabase().auth.getSession();
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/telegram-link-account`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-              Authorization: `Bearer ${session?.access_token || ''}`,
-            },
-            body: JSON.stringify({ tenant_id: tenantId, auth: user }),
+        // En impersonation (superadmin), on passe par impersonate-action qui
+        // valide le token d'impersonation au lieu de la session navigateur.
+        if (isImpersonatingNow()) {
+          await impersonateAction('telegram_link', { auth: user });
+        } else {
+          const { data: { session } } = await supabase().auth.getSession();
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/telegram-link-account`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+                Authorization: `Bearer ${session?.access_token || ''}`,
+              },
+              body: JSON.stringify({ tenant_id: tenantId, auth: user }),
+            }
+          );
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            const messages: Record<string, string> = {
+              ALREADY_LINKED: 'Ce compte Telegram est déjà lié à un autre partenaire.',
+              FORBIDDEN: "Vous n'êtes pas autorisé à lier ce compte.",
+              UNAUTHENTICATED: 'Session expirée. Reconnectez-vous puis réessayez.',
+              INVALID_SIGNATURE: 'Vérification Telegram échouée. Réessayez.',
+            };
+            setError(messages[data.error] || `Liaison impossible (${data.error || 'erreur inconnue'}). Réessayez.`);
+            setBusy(false);
+            return;
           }
-        );
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          const messages: Record<string, string> = {
-            ALREADY_LINKED: 'Ce compte Telegram est déjà lié à un autre partenaire.',
-            FORBIDDEN: "Vous n'êtes pas autorisé à lier ce compte.",
-            UNAUTHENTICATED: 'Session expirée. Reconnectez-vous puis réessayez.',
-            INVALID_SIGNATURE: 'Vérification Telegram échouée. Réessayez.',
-          };
-          setError(messages[data.error] || `Liaison impossible (${data.error || 'erreur inconnue'}). Réessayez.`);
-          setBusy(false);
-          return;
         }
         setIsLinked(true);
         setUsername((user.username as string) || '');
         setBusy(false);
         onChange?.();
-      } catch {
-        setError('Erreur réseau. Réessayez.');
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : '';
+        setError(
+          msg === 'ALREADY_LINKED'
+            ? 'Ce compte Telegram est déjà lié à un autre partenaire.'
+            : 'Liaison impossible. Réessayez.'
+        );
         setBusy(false);
       }
     };
@@ -104,11 +116,15 @@ export default function TelegramLinkSection({ tenantId, telegramUsername, linked
     setBusy(true);
     setError('');
     try {
-      const { error: updErr } = await supabase()
-        .from('tenants')
-        .update({ telegram_id: null, telegram_username: null, telegram_linked_at: null })
-        .eq('id', tenantId);
-      if (updErr) throw updErr;
+      if (isImpersonatingNow()) {
+        await impersonateAction('telegram_unlink');
+      } else {
+        const { error: updErr } = await supabase()
+          .from('tenants')
+          .update({ telegram_id: null, telegram_username: null, telegram_linked_at: null })
+          .eq('id', tenantId);
+        if (updErr) throw updErr;
+      }
       setIsLinked(false);
       setUsername('');
       onChange?.();

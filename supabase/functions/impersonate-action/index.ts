@@ -24,6 +24,22 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
+// Vérifie la signature d'un payload Telegram Login (HMAC-SHA256, clé=SHA256(token)).
+async function verifyTelegramAuth(data: Record<string, string>): Promise<boolean> {
+  const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+  const { hash, ...fields } = data;
+  if (!hash || !BOT_TOKEN) return false;
+  const dataCheckString = Object.keys(fields).sort().map((k) => `${k}=${fields[k]}`).join("\n");
+  const secretKey = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(BOT_TOKEN));
+  const key = await crypto.subtle.importKey("raw", secretKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(dataCheckString));
+  const computed = Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (computed !== hash) return false;
+  const authDate = Number(fields.auth_date || "0");
+  if (!authDate || Date.now() / 1000 - authDate > 86400) return false;
+  return true;
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -312,6 +328,44 @@ serve(async (req) => {
           .update({ status: "revoked" })
           .eq("id", p.invitation_id)
           .eq("tenant_id", tenantId);
+        if (error) return json({ error: error.message }, 500);
+        return json({ ok: true }, 200);
+      }
+
+      // -------- TELEGRAM (liaison en impersonation) --------
+      // payload : { auth: <données signées du widget Telegram Login> }
+      case "telegram_link": {
+        const authData = p.auth || {};
+        if (!(await verifyTelegramAuth(authData))) {
+          return json({ error: "INVALID_SIGNATURE" }, 401);
+        }
+        const telegramId = Number(authData.id);
+        // Déjà lié à un AUTRE tenant ?
+        const { data: taken } = await admin
+          .from("tenants").select("id")
+          .eq("telegram_id", telegramId).neq("id", tenantId).maybeSingle();
+        if (taken) return json({ error: "ALREADY_LINKED" }, 409);
+
+        const { error } = await admin.from("tenants").update({
+          telegram_id: telegramId,
+          telegram_username: authData.username || null,
+          telegram_linked_at: new Date().toISOString(),
+        }).eq("id", tenantId);
+        if (error) return json({ error: error.message }, 500);
+
+        await admin.from("audit_logs").insert({
+          actor_type: "superadmin",
+          action: "telegram.linked_impersonation",
+          entity_type: "tenant",
+          entity_id: tenantId,
+          changes: { telegram_id: telegramId, telegram_username: authData.username || null },
+        });
+        return json({ ok: true }, 200);
+      }
+      case "telegram_unlink": {
+        const { error } = await admin.from("tenants").update({
+          telegram_id: null, telegram_username: null, telegram_linked_at: null,
+        }).eq("id", tenantId);
         if (error) return json({ error: error.message }, 500);
         return json({ ok: true }, 200);
       }
