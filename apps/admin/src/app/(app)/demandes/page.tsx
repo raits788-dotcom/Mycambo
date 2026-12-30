@@ -340,7 +340,7 @@ export default function PartnerRequestsPage() {
                   {selected.preferred_channel && (
                     <InfoRow
                       label="Contact préféré"
-                      value={`${CHANNEL_LABELS[selected.preferred_channel] || selected.preferred_channel}${selected.channel_handle ? ' · ' + selected.channel_handle : ''}`}
+                      value={`${CHANNEL_LABELS[selected.preferred_channel] || selected.preferred_channel}${selected.channel_handle ? ' · ' + selected.channel_handle : ''}${selected.telegram_id ? '  ✓ Vérifié' : ''}`}
                     />
                   )}
                   {!selected.email && selected.contact_method && (

@@ -50,6 +50,10 @@ export interface WizardData {
   // comme canal principal. Prépare la future liaison Telegram.
   preferred_channel: string;  // 'telegram' | 'facebook' | 'whatsapp' | 'instagram' | 'wechat' | 'phone'
   channel_handle: string;     // identifiant sur ce réseau (@pseudo)
+  // Telegram vérifié dès la demande (widget) : évite un pseudo erroné.
+  telegram_id: number | null;
+  telegram_username: string;
+  telegram_verified: boolean;
 
   // Étape 2 — SES ÉTABLISSEMENTS (catégorie par établissement)
   establishments: DemandeEstablishment[];
@@ -86,6 +90,9 @@ const INITIAL_DATA: WizardData = {
   phone: '',
   preferred_channel: '',
   channel_handle: '',
+  telegram_id: null,
+  telegram_username: '',
+  telegram_verified: false,
   establishments: [{ ...EMPTY_ESTABLISHMENT }],
   photo_exterior_url: '',
   photo_interior_url: '',
@@ -253,6 +260,8 @@ function WizardInner() {
           p_request_id: requestId,
           p_preferred_channel: data.preferred_channel || null,
           p_channel_handle: data.channel_handle || null,
+          p_telegram_id: data.telegram_id,
+          p_telegram_username: data.telegram_username || null,
           p_contact_method: data.email ? null : data.contact_method || null,
         });
         if (contactErr) console.warn('set_partner_request_contact:', contactErr.message);
