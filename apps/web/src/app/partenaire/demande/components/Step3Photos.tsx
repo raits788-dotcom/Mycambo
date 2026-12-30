@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Upload, Loader2, Check, X, Info } from 'lucide-react';
+import { Upload, Loader2, Check, X, Info, ShieldCheck } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 import imageCompression from 'browser-image-compression';
 import type { WizardData } from '../page';
@@ -184,33 +184,43 @@ export default function Step3Photos({ data, updateData }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <PhotoSlot
           t={t}
-          label={t.s4_exterior_label}
+          label={t.s4_exterior_label.replace('📸 ', '').replace(' *', '')}
           description={t.s4_exterior_desc}
           url={data.photo_exterior_url}
           uploading={uploading === 'exterior'}
           onUpload={(e) => handleUpload(e, 'exterior')}
           onRemove={() => handleRemove('exterior')}
+          required
+          discoveryBadge={t.s4_discovery_badge}
         />
 
         <PhotoSlot
           t={t}
-          label={t.s4_interior_label}
+          label={t.s4_interior_label.replace('📸 ', '').replace(' *', '')}
           description={t.s4_interior_desc}
           url={data.photo_interior_url}
           uploading={uploading === 'interior'}
           onUpload={(e) => handleUpload(e, 'interior')}
           onRemove={() => handleRemove('interior')}
+          required
+          discoveryBadge={t.s4_discovery_badge}
         />
 
         <PhotoSlot
           t={t}
-          label={t.s4_id_label}
+          label={t.s4_id_label.replace('🪪 ', '')}
           description={t.s4_id_desc}
           url={data.photo_representative_id_url}
           uploading={uploading === 'id'}
           onUpload={(e) => handleUpload(e, 'id')}
           onRemove={() => handleRemove('id')}
         />
+      </div>
+
+      {/* Note : ID facultative à l'inscription, demandée à la liaison Telegram */}
+      <div className="bg-[#229ED9]/7 border border-[#229ED9]/25 rounded-xl p-3 flex items-start gap-2.5">
+        <ShieldCheck size={17} className="text-[#229ED9] flex-shrink-0 mt-0.5" />
+        <span className="text-xs text-marine"><b>{t.s4_id_note_1}</b>{t.s4_id_note_2}</span>
       </div>
 
       {error && (
@@ -224,7 +234,7 @@ export default function Step3Photos({ data, updateData }: Props) {
 
 // ─── Sous-composant PhotoSlot ─────────────────────────────────────
 function PhotoSlot({
-  t, label, description, url, uploading, onUpload, onRemove,
+  t, label, description, url, uploading, onUpload, onRemove, required = false, discoveryBadge,
 }: {
   t: WizardDict;
   label: string;
@@ -233,11 +243,18 @@ function PhotoSlot({
   uploading: boolean;
   onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemove: () => void;
+  required?: boolean;
+  discoveryBadge?: string;
 }) {
   return (
     <div>
-      <label className="block text-xs font-bold text-gris-texte uppercase mb-1">
+      <label className="flex items-center gap-2 text-xs font-bold text-gris-texte uppercase mb-1 flex-wrap">
         {label}
+        {required ? (
+          <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-white bg-orange-500 px-2 py-0.5 rounded-full normal-case tracking-wide">● {t.badge_required}</span>
+        ) : (
+          <span className="text-[9px] font-extrabold text-gris-texte bg-gris-fond border border-gris-ligne px-2 py-0.5 rounded-full normal-case tracking-wide">{t.badge_optional}</span>
+        )}
       </label>
       <p className="text-[10px] text-gris-doux mb-2">{description}</p>
 
@@ -283,6 +300,11 @@ function PhotoSlot({
             </>
           )}
         </label>
+      )}
+      {discoveryBadge && (
+        <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#2d9150] bg-[#35A85B]/10 rounded-full px-2.5 py-1 mt-2">
+          <Check size={11} /> {discoveryBadge}
+        </div>
       )}
     </div>
   );

@@ -78,6 +78,15 @@ export default function Step3Details({ data, updateData }: Props) {
         </p>
       </div>
 
+      {/* Bandeau : la plupart facultatif, seuls les horaires obligatoires */}
+      <div className="bg-[#EAF7EF] border border-[#BCE7CC] rounded-xl p-3 flex items-start gap-2.5 text-xs text-[#1f6b3b]">
+        <span className="text-base leading-none">😊</span>
+        <span>{t.s3_legend_most}
+          <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold text-white bg-orange-500 px-1.5 py-0.5 rounded-full uppercase align-middle">● {t.badge_required}</span>
+          {t.s3_legend_rest}
+        </span>
+      </div>
+
       {data.establishments.map((est, index) => {
         const isOpen = open === index;
         const estSlug = est.category_id ? idToSlug[est.category_id] : '';
@@ -123,22 +132,45 @@ export default function Step3Details({ data, updateData }: Props) {
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-marine uppercase mb-2">
                     <Phone size={12} /> {t.s3_contact}
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <input
-                      type="tel" value={est.public_phone}
-                      onChange={(e) => patch(index, { public_phone: e.target.value })}
-                      placeholder={t.s3_public_phone_ph}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
-                    />
-                    <input
-                      type="email" value={est.public_email}
-                      onChange={(e) => patch(index, { public_email: e.target.value })}
-                      placeholder={t.s3_public_email_ph}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
-                    />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="flex items-center gap-2 text-[11px] font-semibold text-marine-light cursor-pointer bg-marine/5 border border-marine/15 rounded-lg px-3 py-2 mb-1.5">
+                        <input
+                          type="checkbox"
+                          checked={est.public_phone === data.legal_representative_phone && !!data.legal_representative_phone}
+                          onChange={(e) => patch(index, { public_phone: e.target.checked ? data.legal_representative_phone : '' })}
+                          className="w-4 h-4 accent-marine"
+                        />
+                        {t.s3_same_phone}
+                      </label>
+                      <input
+                        type="tel" value={est.public_phone}
+                        onChange={(e) => patch(index, { public_phone: e.target.value })}
+                        placeholder={t.s3_public_phone_ph}
+                        className="w-full px-3 py-2 text-sm rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="flex items-center gap-2 text-[11px] font-semibold text-marine-light cursor-pointer bg-marine/5 border border-marine/15 rounded-lg px-3 py-2 mb-1.5">
+                        <input
+                          type="checkbox"
+                          checked={est.public_email === data.email && !!data.email}
+                          onChange={(e) => patch(index, { public_email: e.target.checked ? data.email : '' })}
+                          className="w-4 h-4 accent-marine"
+                        />
+                        {t.s3_same_email}
+                      </label>
+                      <input
+                        type="email" value={est.public_email}
+                        onChange={(e) => patch(index, { public_email: e.target.value })}
+                        placeholder={t.s3_public_email_ph}
+                        className="w-full px-3 py-2 text-sm rounded-lg border border-gris-ligne bg-white focus:border-marine focus:outline-none"
+                      />
+                    </div>
                     <div className="md:col-span-2">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-gris-texte mb-2">
-                        <Clock size={12} /> Horaires d&apos;ouverture
+                      <div className="flex items-center gap-2 text-[11px] font-bold text-gris-texte mb-2">
+                        <Clock size={12} /> {t.s3_hours_label}
+                        <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-white bg-orange-500 px-2 py-0.5 rounded-full uppercase tracking-wide">● {t.badge_required}</span>
                       </div>
                       <HoursEditor
                         value={parseHours(est.hours)}
