@@ -224,7 +224,7 @@ export default function ConnexionPage() {
                 href="/mot-de-passe-oublie"
                 className="text-xs text-marine hover:underline"
               >
-                Oublié ?
+                Mot de passe oublié ?
               </Link>
             </div>
             <div className="relative">

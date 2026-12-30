@@ -63,11 +63,13 @@ export default function TelegramLinkSection({ tenantId, telegramUsername, linked
         );
         const data = await res.json();
         if (!res.ok || !data.success) {
-          setError(
-            data.error === 'ALREADY_LINKED'
-              ? 'Ce compte Telegram est déjà lié à un autre partenaire.'
-              : 'Liaison impossible. Réessayez.'
-          );
+          const messages: Record<string, string> = {
+            ALREADY_LINKED: 'Ce compte Telegram est déjà lié à un autre partenaire.',
+            FORBIDDEN: "Vous n'êtes pas autorisé à lier ce compte.",
+            UNAUTHENTICATED: 'Session expirée. Reconnectez-vous puis réessayez.',
+            INVALID_SIGNATURE: 'Vérification Telegram échouée. Réessayez.',
+          };
+          setError(messages[data.error] || `Liaison impossible (${data.error || 'erreur inconnue'}). Réessayez.`);
           setBusy(false);
           return;
         }
