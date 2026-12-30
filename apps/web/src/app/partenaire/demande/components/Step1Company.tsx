@@ -3,6 +3,7 @@
 import { Building2, Store, User, Landmark, Phone, Mail, AlertCircle, Shield, CheckCircle2, Check, Send } from 'lucide-react';
 import type { WizardData } from '../page';
 import { useWizardLang } from '../WizardLangContext';
+import TelegramVerifyButton from '@/components/partenaire/TelegramVerifyButton';
 
 interface Props {
   data: WizardData;
@@ -213,6 +214,25 @@ export default function Step1Company({ data, updateData }: Props) {
                 className="w-full px-4 py-2.5 text-sm rounded-lg border border-gris-ligne focus:border-marine focus:outline-none bg-white"
                 autoFocus
               />
+
+              {/* Vérification Telegram dès la demande (évite un pseudo erroné) */}
+              {data.preferred_channel === 'telegram' && (
+                <div className="mt-2.5 pt-2.5 border-t border-ic-vert/20">
+                  <p className="text-[11px] text-gris-texte mb-2">{t.s1_telegram_verify_hint}</p>
+                  <TelegramVerifyButton
+                    verified={data.telegram_verified}
+                    username={data.telegram_username}
+                    onVerified={({ telegram_id, telegram_username }) =>
+                      updateData({
+                        telegram_id,
+                        telegram_username,
+                        telegram_verified: true,
+                        channel_handle: telegram_username ? '@' + telegram_username : data.channel_handle,
+                      })
+                    }
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

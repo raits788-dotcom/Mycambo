@@ -365,9 +365,19 @@ serve(async (req) => {
     //   Reporte le canal préféré sur le tenant + crée un jeton de liaison.
     //   Le lien t.me/<bot>?start=<token> permet au bot de retrouver ce
     //   tenant/user au /start et de capturer le chat_id.
+    // Si le Telegram a été VÉRIFIÉ dès la demande, on le lie directement au
+    // tenant (plus besoin que le partenaire reclique à l'activation).
+    const alreadyVerifiedTg = typeof request.telegram_id === "number" && request.telegram_id > 0;
     await supabase.from("tenants").update({
       preferred_channel: request.preferred_channel || null,
       channel_handle: request.channel_handle || null,
+      ...(alreadyVerifiedTg
+        ? {
+            telegram_id: request.telegram_id,
+            telegram_username: request.telegram_username || null,
+            telegram_linked_at: new Date().toISOString(),
+          }
+        : {}),
     }).eq("id", tenantId);
 
     const botUsername = Deno.env.get("TELEGRAM_BOT_USERNAME") || "MyCamboBot";
