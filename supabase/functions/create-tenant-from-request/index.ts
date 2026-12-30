@@ -192,6 +192,9 @@ serve(async (req) => {
           verification_level: "inscrit",
           structure_type: request.structure_type,
           registration_authority: request.registration_authority,
+          // Reporte la pièce d'identité de la demande (règle ID petits commerces).
+          id_document_url: request.photo_representative_id_url || null,
+          id_document_added_at: request.photo_representative_id_url ? new Date().toISOString() : null,
         })
         .select()
         .single();

@@ -36,6 +36,19 @@ function getWebBaseUrl(): string {
   return 'http://localhost:3000';
 }
 
+// Règle ID petits commerces (A+B) : vrai si petit commerce (commercial/individual)
+// + lié à Telegram + sans pièce d'identité. Sert à l'avertissement de publication
+// et au badge « ID manquante ».
+const SMALL_TYPES = ['commercial', 'individual'];
+function needsIdWarning(est: any): boolean {
+  const t = est?.tenants;
+  if (!t) return false;
+  const isSmall = SMALL_TYPES.includes(t.structure_type);
+  const linkedTelegram = !!t.telegram_id;
+  const hasId = !!t.id_document_url;
+  return isSmall && linkedTelegram && !hasId;
+}
+
 export default function EstablishmentsPage() {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -104,10 +117,33 @@ export default function EstablishmentsPage() {
 
   const familyChildren = tree.find((r) => r.id === catFamily)?.children || [];
 
-  const handleStatusChange = async (id: string, newStatus: 'approved' | 'suspended') => {
+  const handleStatusChange = async (id: string, newStatus: 'approved' | 'suspended', est?: any) => {
     const action = newStatus === 'approved'
       ? 'publier cette fiche (elle deviendra visible sur le site public)'
       : 'suspendre cette fiche (elle ne sera plus visible)';
+
+    // Règle ID petits commerces : avertit (sans bloquer) si on publie un petit
+    // commerce (commercial/individual) lié à Telegram et sans pièce d'identité.
+    if (newStatus === 'approved' && est && needsIdWarning(est)) {
+      const ok = confirm(
+        '⚠️ ATTENTION — Pièce d\'identité manquante\n\n' +
+        'Ce petit commerce est lié à Telegram mais n\'a pas fourni de pièce d\'identité. ' +
+        'La vérification d\'identité est recommandée avant de le rendre public.\n\n' +
+        'Publier quand même ?'
+      );
+      if (!ok) return;
+      setProcessing(id);
+      try {
+        await updateBusinessStatus(id, newStatus);
+        await reload();
+      } catch (err) {
+        alert('Erreur : ' + (err as Error).message);
+      } finally {
+        setProcessing(null);
+      }
+      return;
+    }
+
     if (!confirm(`Confirmer : ${action} ?`)) return;
     setProcessing(id);
     try {
@@ -265,7 +301,14 @@ export default function EstablishmentsPage() {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-lg bg-marine/10 text-marine flex items-center justify-center"><Store size={16} /></div>
-                      <div className="font-bold text-marine truncate max-w-[200px]">{est.name}</div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-marine truncate max-w-[200px]">{est.name}</div>
+                        {needsIdWarning(est) && (
+                          <span className="inline-flex items-center gap-1 mt-0.5 text-[9px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full uppercase" title="Petit commerce lié Telegram sans pièce d'identité">
+                            ⚠️ ID manquante
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </td>
                   <td className="px-3 py-4">
@@ -324,7 +367,7 @@ export default function EstablishmentsPage() {
                       </button>
                       {est.status === 'pending' && (
                         <button
-                          onClick={() => handleStatusChange(est.id, 'approved')}
+                          onClick={() => handleStatusChange(est.id, 'approved', est)}
                           disabled={processing === est.id}
                           className="inline-flex items-center gap-1.5 bg-green-600 text-white font-bold text-xs px-3 h-8 rounded-lg hover:bg-green-700 disabled:opacity-50"
                           title="Publier cette fiche sur le site public"
@@ -345,7 +388,7 @@ export default function EstablishmentsPage() {
                       )}
                       {est.status === 'suspended' && (
                         <button
-                          onClick={() => handleStatusChange(est.id, 'approved')}
+                          onClick={() => handleStatusChange(est.id, 'approved', est)}
                           disabled={processing === est.id}
                           className="w-8 h-8 rounded-lg flex items-center justify-center text-green-600 hover:bg-green-100 disabled:opacity-50"
                           title="Réactiver"

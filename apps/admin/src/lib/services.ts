@@ -83,7 +83,7 @@ export async function getBusinesses() {
   const supabase = getSupabase();
   const { data, error } = await supabase
     .from('businesses')
-    .select('*, categories(name, slug, color), tenants(name), plans(name)')
+    .select('*, categories(name, slug, color), tenants(name, structure_type, telegram_id, id_document_url), plans(name)')
     .order('created_at', { ascending: false });
   if (error) { console.error('getBusinesses error:', error); return []; }
   return data || [];
