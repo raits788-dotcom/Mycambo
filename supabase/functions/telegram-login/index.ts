@@ -116,7 +116,10 @@ serve(async (req) => {
     const { data: linkData, error: linkErr } = await supabase.auth.admin.generateLink({
       type: "magiclink",
       email: user.email,
-      options: { redirectTo: `${SITE_URL}/espace-partenaire/dashboard` },
+      // Redirige vers la page de callback qui consomme les jetons du hash et
+      // ouvre la session, puis renvoie vers le dashboard. (Un lien direct vers
+      // /dashboard laissait les jetons non consommés -> bouclage.)
+      options: { redirectTo: `${SITE_URL}/espace-partenaire/callback` },
     });
 
     if (linkErr || !linkData?.properties?.action_link) {
