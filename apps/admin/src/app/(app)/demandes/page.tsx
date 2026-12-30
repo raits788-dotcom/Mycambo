@@ -25,6 +25,16 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: 'Refusée',
 };
 
+// Libellés des canaux de contact préférés (Lot 2 Telegram).
+const CHANNEL_LABELS: Record<string, string> = {
+  telegram: '✈️ Telegram',
+  facebook: '📘 Facebook',
+  whatsapp: '🟢 WhatsApp',
+  instagram: '📸 Instagram',
+  wechat: '💬 WeChat',
+  phone: '📞 Téléphone / SMS',
+};
+
 function getCompletenessColor(score: number) {
   if (score >= 80) return 'text-green-600';
   if (score >= 50) return 'text-orange-600';
@@ -327,6 +337,15 @@ export default function PartnerRequestsPage() {
                   <InfoRow label="Téléphone représentant" value={selected.legal_representative_phone} />
                   <InfoRow label="Catégorie" value={selected.category} />
                   <InfoRow label="Ville" value={selected.city} />
+                  {selected.preferred_channel && (
+                    <InfoRow
+                      label="Contact préféré"
+                      value={`${CHANNEL_LABELS[selected.preferred_channel] || selected.preferred_channel}${selected.channel_handle ? ' · ' + selected.channel_handle : ''}`}
+                    />
+                  )}
+                  {!selected.email && selected.contact_method && (
+                    <InfoRow label="Confirmation via" value={CHANNEL_LABELS[selected.contact_method] || selected.contact_method} />
+                  )}
                 </div>
               </section>
 
