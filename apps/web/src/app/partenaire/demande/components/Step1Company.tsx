@@ -189,7 +189,7 @@ export default function Step1Company({ data, updateData }: Props) {
               return (
                 <button key={c} type="button" onClick={() => updateData({ preferred_channel: c })}
                   className={'relative px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-all flex items-center justify-center gap-1.5 ' +
-                    (on ? 'border-vert bg-vert text-white shadow-sm' : 'border-gris-ligne bg-white text-gris-texte hover:border-vert/60 hover:bg-vert/5')}>
+                    (on ? 'border-ic-vert bg-ic-vert text-white shadow-sm' : 'border-gris-ligne bg-white text-gris-texte hover:border-ic-vert/60 hover:bg-ic-vert/5')}>
                   <span className="text-base">{emoji}</span>
                   {t.s1_channels[c] || c}
                   {on && <Check size={14} className="absolute top-1.5 right-1.5" />}
@@ -200,7 +200,7 @@ export default function Step1Company({ data, updateData }: Props) {
 
           {/* Champ identifiant : apparaît et s'adapte APRÈS le choix du réseau */}
           {data.preferred_channel && (
-            <div className="mt-3 bg-vert/5 border border-vert/25 rounded-xl p-3">
+            <div className="mt-3 bg-ic-vert/5 border border-ic-vert/25 rounded-xl p-3">
               <label className="flex items-center gap-2 text-xs font-bold text-marine mb-1.5">
                 {CHANNEL_EMOJI[data.preferred_channel]} {t.s1_handle_prompt} {t.s1_channels[data.preferred_channel]} ?
                 <Badge required={false} label={t.badge_optional} />

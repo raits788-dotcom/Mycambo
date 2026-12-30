@@ -177,7 +177,7 @@ export default function CompletionGuide({
             }`}
           >
             {it.done ? (
-              <CheckCircle2 size={20} className="text-vert shrink-0" />
+              <CheckCircle2 size={20} className="text-ic-vert shrink-0" />
             ) : (
               <Circle size={20} className="text-gris-ligne shrink-0" />
             )}
@@ -217,7 +217,7 @@ export default function CompletionGuide({
           </p>
           <button
             onClick={onUpgrade}
-            className="w-full inline-flex items-center justify-center gap-2 text-sm font-bold bg-vert text-white py-2.5 rounded-full hover:opacity-90"
+            className="w-full inline-flex items-center justify-center gap-2 text-sm font-bold bg-ic-vert text-white py-2.5 rounded-full hover:opacity-90"
           >
             <Sparkles size={14} /> Voir les formules
           </button>
