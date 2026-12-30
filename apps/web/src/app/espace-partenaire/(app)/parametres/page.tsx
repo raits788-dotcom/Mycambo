@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { createBrowserClient } from '@supabase/ssr';
 import { useCurrentTenant } from '@/lib/use-current-tenant';
 import { sendPasswordResetEmail, requestAccountDeletion } from '@/lib/services';
+import TelegramLinkSection from '@/components/partenaire/TelegramLinkSection';
 
 const PLAN_COLORS: Record<string, string> = {
   Découverte: 'bg-gris-fond text-gris-texte',
@@ -206,6 +207,17 @@ export default function ParametresPage() {
           {sendingPasswordReset ? 'Envoi...' : 'Changer mon mot de passe'}
         </button>
       </div>
+
+      {/* Connexion Telegram (Lot 4) */}
+      {tenant?.id && (
+        <div className="mb-6">
+          <TelegramLinkSection
+            tenantId={tenant.id}
+            linked={!!tenant.telegram_id}
+            telegramUsername={tenant.telegram_username}
+          />
+        </div>
+      )}
 
       {/* Notifications */}
       <div className="bg-white rounded-lg border border-gris-ligne p-6 mb-6">

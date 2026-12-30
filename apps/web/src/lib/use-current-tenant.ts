@@ -11,6 +11,8 @@ export interface CurrentTenant {
   city?: string;
   slug?: string;
   logo_url?: string;
+  telegram_id?: number | null;
+  telegram_username?: string | null;
   isImpersonating: boolean;
 }
 

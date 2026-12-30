@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
+import TelegramLoginButton from '@/components/partenaire/TelegramLoginButton';
 
 export default function PartnerLoginPage() {
   const router = useRouter();
@@ -187,6 +188,15 @@ export default function PartnerLoginPage() {
               )}
             </button>
           </form>
+
+          {/* Séparateur + connexion Telegram (Lot 4) */}
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-px bg-gris-ligne" />
+            <span className="text-[11px] text-gris-doux uppercase tracking-wider font-bold">ou</span>
+            <div className="flex-1 h-px bg-gris-ligne" />
+          </div>
+
+          <TelegramLoginButton helpText="Connexion en 1 clic, sans mot de passe." />
 
           <div className="text-center text-xs text-gris-texte mt-6 space-y-2">
             <p>
