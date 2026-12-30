@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Store, User, Landmark, Phone, Mail, AlertCircle, Shield, CheckCircle2, Send } from 'lucide-react';
+import { Building2, Store, User, Landmark, Phone, Mail, AlertCircle, Shield, CheckCircle2, Check, Send } from 'lucide-react';
 import type { WizardData } from '../page';
 import { useWizardLang } from '../WizardLangContext';
 
@@ -20,6 +20,9 @@ const STRUCTURE_TYPES = [
 ] as const;
 
 const CHANNELS = ['telegram', 'facebook', 'whatsapp', 'instagram', 'wechat', 'phone'];
+const CHANNEL_EMOJI: Record<string, string> = {
+  telegram: '✈️', facebook: '📘', whatsapp: '🟢', instagram: '📸', wechat: '💬', phone: '📞',
+};
 
 // Badge Obligatoire / Facultatif en toutes lettres.
 function Badge({ required, label }: { required: boolean; label: string }) {
@@ -171,38 +174,54 @@ export default function Step1Company({ data, updateData }: Props) {
       <div className="pt-4 border-t border-gris-ligne space-y-4">
         <h3 className="text-xs font-bold text-marine uppercase flex items-center gap-2"><Send size={13} /> {t.s1_contact_section}</h3>
 
-        {/* Réseau préféré — obligatoire */}
+        {/* Réseau préféré — obligatoire, sélection bien visible */}
         <div className="pl-3 border-l-[3px] border-orange-500">
-          <label className="flex items-center gap-2 text-xs font-bold text-gris-texte uppercase mb-2">
+          <label className="flex items-center gap-2 text-xs font-bold text-gris-texte uppercase mb-1">
             {t.s1_channel_label}
             <span className="text-[9px] font-extrabold text-white bg-[#229ED9] px-2 py-0.5 rounded-full">{t.s1_channel_new}</span>
             <Badge required label={t.badge_required} />
           </label>
-          <div className="flex flex-wrap gap-2">
+          <p className="text-[11px] text-gris-doux mb-2.5">{t.s1_channel_help}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {CHANNELS.map((c) => {
               const on = data.preferred_channel === c;
+              const emoji = CHANNEL_EMOJI[c] || '';
               return (
                 <button key={c} type="button" onClick={() => updateData({ preferred_channel: c })}
-                  className={'px-3 py-2 rounded-lg border-[1.5px] text-xs font-bold transition-all ' + (on ? 'border-vert bg-vert/10 text-marine' : 'border-gris-ligne text-gris-texte hover:border-marine')}>
+                  className={'relative px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-all flex items-center justify-center gap-1.5 ' +
+                    (on ? 'border-vert bg-vert text-white shadow-sm' : 'border-gris-ligne bg-white text-gris-texte hover:border-vert/60 hover:bg-vert/5')}>
+                  <span className="text-base">{emoji}</span>
                   {t.s1_channels[c] || c}
+                  {on && <Check size={14} className="absolute top-1.5 right-1.5" />}
                 </button>
               );
             })}
           </div>
-          <p className="text-[11px] text-gris-doux mt-1.5">{t.s1_channel_help}</p>
+
+          {/* Champ identifiant : apparaît et s'adapte APRÈS le choix du réseau */}
+          {data.preferred_channel && (
+            <div className="mt-3 bg-vert/5 border border-vert/25 rounded-xl p-3">
+              <label className="flex items-center gap-2 text-xs font-bold text-marine mb-1.5">
+                {CHANNEL_EMOJI[data.preferred_channel]} {t.s1_handle_prompt} {t.s1_channels[data.preferred_channel]} ?
+                <Badge required={false} label={t.badge_optional} />
+              </label>
+              <input
+                type="text"
+                value={data.channel_handle}
+                onChange={(e) => updateData({ channel_handle: e.target.value })}
+                placeholder={(t.s1_handle_by_channel[data.preferred_channel]?.ph) || t.s1_handle_ph}
+                className="w-full px-4 py-2.5 text-sm rounded-lg border border-gris-ligne focus:border-marine focus:outline-none bg-white"
+                autoFocus
+              />
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="flex items-center gap-2 text-xs font-bold text-gris-texte uppercase mb-2">{t.s1_handle_label} <Badge required={false} label={t.badge_optional} /></label>
-            <input type="text" value={data.channel_handle} onChange={(e) => updateData({ channel_handle: e.target.value })} placeholder={t.s1_handle_ph} className={inputCls} />
-          </div>
-          <div>
-            <label className="flex items-center gap-2 text-xs font-bold text-gris-texte uppercase mb-2">{t.s1_phone_public_label} <Badge required={false} label={t.badge_optional} /></label>
-            <div className="relative">
-              <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gris-doux" />
-              <input type="tel" value={data.phone} onChange={(e) => updateData({ phone: e.target.value })} placeholder={t.s1_phone_ph} className={'w-full pl-9 pr-4 py-2.5 text-sm rounded-lg border border-gris-ligne focus:border-marine focus:outline-none'} />
-            </div>
+        <div>
+          <label className="flex items-center gap-2 text-xs font-bold text-gris-texte uppercase mb-2">{t.s1_phone_public_label} <Badge required={false} label={t.badge_optional} /></label>
+          <div className="relative">
+            <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gris-doux" />
+            <input type="tel" value={data.phone} onChange={(e) => updateData({ phone: e.target.value })} placeholder={t.s1_phone_ph} className={'w-full pl-9 pr-4 py-2.5 text-sm rounded-lg border border-gris-ligne focus:border-marine focus:outline-none'} />
           </div>
         </div>
 
