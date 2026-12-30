@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 import TelegramLoginButton from '@/components/partenaire/TelegramLoginButton';
+import Header from '@/components/layout/Header';
 
 export default function PartnerLoginPage() {
   const router = useRouter();
@@ -91,7 +92,9 @@ export default function PartnerLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <>
+      <Header />
+      <div className="min-h-[calc(100vh-80px)] bg-gray-50 flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
@@ -149,7 +152,7 @@ export default function PartnerLoginPage() {
                   href="/espace-partenaire/mot-de-passe-oublie"
                   className="text-xs text-marine hover:underline"
                 >
-                  Oublié ?
+                  Mot de passe oublié ?
                 </Link>
               </div>
               <div className="relative">
@@ -223,6 +226,7 @@ export default function PartnerLoginPage() {
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

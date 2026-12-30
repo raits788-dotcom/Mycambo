@@ -74,17 +74,22 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // 3. L'utilisateur est-il bien owner du tenant visé ?
-    const { data: membership } = await admin
-      .from("tenant_users")
-      .select("role")
-      .eq("tenant_id", tenant_id)
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (!membership || membership.role !== "owner") {
-      return new Response(JSON.stringify({ error: "FORBIDDEN" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // 3. L'appelant est-il owner du tenant visé — ou un superadmin ?
+    //    (le superadmin peut lier pour le compte d'un partenaire, utile en
+    //    impersonation et pour le support.)
+    const isSuperadmin = user.app_metadata?.role === "superadmin";
+    if (!isSuperadmin) {
+      const { data: membership } = await admin
+        .from("tenant_users")
+        .select("role")
+        .eq("tenant_id", tenant_id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!membership || membership.role !== "owner") {
+        return new Response(JSON.stringify({ error: "FORBIDDEN" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // 4. Ce compte Telegram est-il déjà lié à un AUTRE tenant ?
