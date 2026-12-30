@@ -20,7 +20,23 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function approvedEmailHtml(name: string): string {
+function approvedEmailHtml(name: string, telegramLink?: string | null): string {
+  // Bouton Telegram optionnel (Lot 3) : « Activer sur Telegram ». Ouvre le bot
+  // via t.me/<bot>?start=<token> ; le bot capture le chat_id et finalise.
+  const telegramBlock = telegramLink
+    ? `<p style="margin:0 0 16px;">
+         <a href="${telegramLink}" style="display:inline-block;background:#229ED9;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;font-size:15px;">
+           ✈️ Activer sur Telegram (recommandé)
+         </a>
+       </p>
+       <p style="margin:0 0 16px;font-size:13px;color:#5A6578;">
+         Le plus simple : activez et connectez-vous en un clic via Telegram, sans mot de passe.
+       </p>`
+    : "";
+  return _approvedEmailHtml(name, telegramBlock);
+}
+
+function _approvedEmailHtml(name: string, telegramBlock: string): string {
   // L'email d'approbation n'embarque PAS de lien d'accès : certains clients
   // mail (Outlook SafeLinks) réécrivent et cassent les liens. L'accès est
   // envoyé séparément par l'équipe myCAMBO (email dédié « Activer mon accès »).
@@ -38,8 +54,9 @@ function approvedEmailHtml(name: string): string {
           <p style="margin:0 0 16px;">
             Bonne nouvelle : votre demande de partenariat a été <strong>approuvée</strong>.
           </p>
+          ${telegramBlock}
           <p style="margin:0 0 16px;">
-            Vous allez recevoir un second email avec votre lien pour définir votre
+            Vous allez aussi recevoir un email avec votre lien pour définir un
             mot de passe et accéder à votre espace partenaire.
           </p>
           <p style="margin:0 0 4px;font-weight:bold;">Les prochaines étapes :</p>
@@ -86,7 +103,7 @@ serve(async (req) => {
     );
 
     const body = await req.json();
-    const { request_id, decision, magic_link, temp_password, reason } = body;
+    const { request_id, decision, magic_link, telegram_link, temp_password, reason } = body;
 
     // Récupère la demande pour le nom + l'email.
     const { data: reqRow, error } = await admin
@@ -111,7 +128,7 @@ serve(async (req) => {
 
     if (decision === "approved") {
       subject = "myCAMBO — Votre demande de partenariat est approuvée 🎉";
-      html = approvedEmailHtml(name);
+      html = approvedEmailHtml(name, telegram_link);
     } else {
       subject = "myCAMBO — Suite de votre demande de partenariat";
       html = rejectedEmailHtml(name, reason || reqRow.rejection_reason || "");
