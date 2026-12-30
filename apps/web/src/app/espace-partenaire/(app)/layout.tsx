@@ -79,10 +79,26 @@ export default function PartnerAppLayout({
       }
 
       // ▼▼▼ FORCER LE CHANGEMENT DE MDP ▼▼▼
+      // Exception : un partenaire LIÉ À TELEGRAM se connecte sans mot de passe,
+      // on ne lui impose donc pas d'en définir un. (Il peut toujours en créer
+      // un plus tard depuis Paramètres s'il le souhaite.)
       const mustChange = session.user.user_metadata?.must_change_password === true;
       if (mustChange && pathname !== '/espace-partenaire/changer-mot-de-passe') {
-        router.replace('/espace-partenaire/changer-mot-de-passe');
-        return;
+        let telegramLinked = false;
+        try {
+          const { data: link } = await supabase
+            .from('tenant_users')
+            .select('tenants(telegram_id)')
+            .eq('user_id', session.user.id)
+            .limit(1)
+            .maybeSingle();
+          telegramLinked = !!(link?.tenants as any)?.telegram_id;
+        } catch { /* best-effort : en cas d'échec, on garde le comportement normal */ }
+
+        if (!telegramLinked) {
+          router.replace('/espace-partenaire/changer-mot-de-passe');
+          return;
+        }
       }
       // ▲▲▲ FIN DÉTECTION ▲▲▲
 
