@@ -1412,6 +1412,7 @@ export async function approvePartnerRequest(requestId: string) {
         request_id: requestId,
         decision: 'approved',
         magic_link: tenantData.magic_link || null,
+        telegram_link: tenantData.telegram_link || null,
         temp_password: tenantData.temp_password || null,
         is_new_user: tenantData.is_new_user || false,
       }),

@@ -90,6 +90,15 @@ serve(async (req) => {
       });
     }
 
+    // ─── Email : optionnel côté formulaire (Lot 1). Si absent, on génère un
+    //   email technique interne : le compte Supabase reste ancré sur un
+    //   identifiant stable que myCAMBO contrôle. Le partenaire se connectera
+    //   par Telegram ; l'email technique n'est jamais affiché ni utilisé par lui.
+    const hasRealEmail = typeof request.email === "string" && request.email.includes("@");
+    const accountEmail: string = hasRealEmail
+      ? request.email
+      : `partner-${request_id}@partners.mycambo.net`;
+
     // Est-ce une association ? (détermine la formule par défaut)
     const isAssociation = request.category === "association";
 
@@ -99,7 +108,7 @@ serve(async (req) => {
     let tempPassword: string;
     let isNewUser = false;
 
-    const existing = existingUsers?.users?.find((u) => u.email === request.email);
+    const existing = existingUsers?.users?.find((u) => u.email === accountEmail);
 
     if (existing) {
       // L'utilisateur existe déjà : on régénère un mot de passe temporaire
@@ -130,7 +139,7 @@ serve(async (req) => {
       // Crée un utilisateur avec mot de passe temporaire
       tempPassword = generateTempPassword();
       const { data: newUser, error: userErr } = await supabase.auth.admin.createUser({
-        email: request.email,
+        email: accountEmail,
         password: tempPassword,
         email_confirm: true,
         user_metadata: {
@@ -157,7 +166,7 @@ serve(async (req) => {
     const { data: existingTenant } = await supabase
       .from("tenants")
       .select("id, slug")
-      .eq("email", request.email)
+      .eq("email", accountEmail)
       .maybeSingle();
 
     let tenantId: string;
@@ -175,7 +184,7 @@ serve(async (req) => {
         .insert({
           slug: tenantSlug,
           name: request.company_name,
-          email: request.email,
+          email: accountEmail,
           phone: request.phone || request.legal_representative_phone,
           city: request.city,
           address: request.establishments?.[0]?.address || null,
@@ -344,9 +353,35 @@ serve(async (req) => {
     const siteUrl = Deno.env.get("SITE_URL") || "https://dev.mycambo.net";
     let magicLink: string | null = null;
     try {
-      magicLink = await createMagicLink(supabase, userId, request.email, siteUrl);
+      magicLink = await createMagicLink(supabase, userId, accountEmail, siteUrl);
     } catch (_e) {
       magicLink = null; // on garde temp_password en secours
+    }
+
+    // ─── 8. Liaison Telegram (Lot 3) ─────────────────────────────────────
+    //   Reporte le canal préféré sur le tenant + crée un jeton de liaison.
+    //   Le lien t.me/<bot>?start=<token> permet au bot de retrouver ce
+    //   tenant/user au /start et de capturer le chat_id.
+    await supabase.from("tenants").update({
+      preferred_channel: request.preferred_channel || null,
+      channel_handle: request.channel_handle || null,
+    }).eq("id", tenantId);
+
+    const botUsername = Deno.env.get("TELEGRAM_BOT_USERNAME") || "MyCamboBot";
+    let telegramLink: string | null = null;
+    try {
+      const linkToken = shortToken();
+      const { error: tgErr } = await supabase.from("telegram_link_tokens").insert({
+        token: linkToken,
+        tenant_id: tenantId,
+        user_id: userId,
+        request_id,
+      });
+      if (!tgErr) {
+        telegramLink = `https://t.me/${botUsername}?start=${linkToken}`;
+      }
+    } catch (_e) {
+      telegramLink = null; // best-effort : l'email reste le canal principal
     }
 
     return new Response(JSON.stringify({
@@ -354,10 +389,12 @@ serve(async (req) => {
       tenant_id: tenantId,
       tenant_slug: tenantSlug,
       user_id: userId,
-      user_email: request.email,
+      user_email: accountEmail,
+      has_real_email: hasRealEmail,
       // Lien magique = moyen d'accès principal ; temp_password reste en
       // secours si la génération du lien a échoué.
       magic_link: magicLink,
+      telegram_link: telegramLink,
       temp_password: tempPassword,
       is_new_user: isNewUser,
       plan: defaultSlug,
