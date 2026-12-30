@@ -232,7 +232,7 @@ export default function Step5Verification({ data, updateData }: Props) {
             type="checkbox"
             checked={data.accepts_terms}
             onChange={(e) => updateData({ accepts_terms: e.target.checked })}
-            className="mt-0.5 w-5 h-5 accent-vert flex-shrink-0"
+            className="mt-0.5 w-5 h-5 accent-ic-vert flex-shrink-0"
           />
           <span className="text-sm text-marine leading-relaxed">
             {t.s6_cgu_accept_1}
