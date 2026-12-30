@@ -73,9 +73,11 @@ export default function TelegramLoginButton({ helpText }: Props) {
       }
     };
 
-    // Injecte le script widget une seule fois.
+    // Injecte le widget. On vide d'abord le conteneur : le widget crée un
+    // <iframe> (pas un <script> persistant), donc un simple garde ne suffisait
+    // pas et un double montage (React StrictMode) affichait 2 boutons.
     const container = containerRef.current;
-    if (container && !container.querySelector('script')) {
+    if (container && container.childElementCount === 0) {
       const script = document.createElement('script');
       script.src = 'https://telegram.org/js/telegram-widget.js?22';
       script.async = true;

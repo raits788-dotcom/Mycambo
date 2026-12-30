@@ -96,7 +96,7 @@ export default function TelegramLinkSection({ tenantId, telegramUsername, linked
     };
 
     const container = containerRef.current;
-    if (container && !container.querySelector('script')) {
+    if (container && container.childElementCount === 0) {
       const script = document.createElement('script');
       script.src = 'https://telegram.org/js/telegram-widget.js?22';
       script.async = true;
