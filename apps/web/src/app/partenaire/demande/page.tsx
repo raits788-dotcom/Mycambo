@@ -215,16 +215,6 @@ function WizardInner() {
       // category_id, ville, adresse, réseaux) et sert à l'Edge Function.
       const first = data.establishments[0] || ({} as DemandeEstablishment);
 
-      // NOTE (Lot 2) : preferred_channel / channel_handle / contact_method sont
-      // collectés ici mais seront persistés quand la migration Telegram ajoutera
-      // les colonnes correspondantes. Pour l'instant on les joint au jsonb du 1er
-      // établissement afin de ne pas les perdre, sans changer la signature RPC.
-      const establishmentsWithContact = data.establishments.map((e, i) =>
-        i === 0
-          ? { ...e, _preferred_channel: data.preferred_channel, _channel_handle: data.channel_handle, _contact_method: data.contact_method }
-          : e
-      );
-
       const { data: requestId, error } = await supabase.rpc('submit_partner_request', {
         p_company_name: data.legal_name,
         p_email: data.email || null,
@@ -239,7 +229,7 @@ function WizardInner() {
         p_legal_representative_phone: data.legal_representative_phone,
         p_establishment_type: first.category || null,
         p_establishment_count: data.establishments.length,
-        p_establishments: establishmentsWithContact,
+        p_establishments: data.establishments,
         p_website_url: first.website_url || null,
         p_facebook_url: first.facebook_url || null,
         p_google_maps_url: first.google_maps_url || null,
@@ -254,6 +244,19 @@ function WizardInner() {
       });
 
       if (error) throw error;
+
+      // Lot 2 : enregistre le canal de contact préféré sur la demande créée
+      // (colonnes ajoutées par la migration 0046, via la fonction 0047).
+      // Best-effort : un échec ici ne bloque pas la soumission.
+      if (requestId) {
+        const { error: contactErr } = await supabase.rpc('set_partner_request_contact', {
+          p_request_id: requestId,
+          p_preferred_channel: data.preferred_channel || null,
+          p_channel_handle: data.channel_handle || null,
+          p_contact_method: data.email ? null : data.contact_method || null,
+        });
+        if (contactErr) console.warn('set_partner_request_contact:', contactErr.message);
+      }
 
       // Notifie l'admin
       await fetch(
